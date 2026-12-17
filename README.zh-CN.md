@@ -7,7 +7,7 @@
 [![CI](https://github.com/mozunking/aiagent-memory-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mozunking/aiagent-memory-system/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
-[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-blue.svg)](CHANGELOG.md)
+[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-blue.svg)](CHANGELOG.md)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC_BY_4.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -199,7 +199,7 @@ $ agentmem -C examples/vault search "cache lockfile" --explain
 
 ## 验证口径
 
-- 49 个单元测试，CI 矩阵覆盖 Python 3.10–3.13。
+- 50 个单元测试，CI 矩阵覆盖 Python 3.10–3.13。
 - 不宣称跨系统准确率基准；自带示例库配 9 条确定性评估查询（recall@5=1.000、MRR=1.000），CI 当回归闸跑。
 - v0.1 召回是词法 + 图；向量后端与基准测试在[路线图](ROADMAP.md)里。
 

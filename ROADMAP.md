@@ -13,7 +13,8 @@
 - Pluggable tokenizers while keeping the stdlib-only default.
 - Signed backups beyond sha256 (detached signatures).
 
-## v0.3
+## v0.3 (current)
+- **Done:** frontmatter name/description + path indexing, title/tag coverage boost (local MRR 0.792 → 0.806).
 - Public synthetic benchmark with more queries and difficulty levels (no invented numbers).
 - Optional embedding backend behind an extra; default remains lexical + graph.
 - MCP server exposing `search`, `capture`, `promote` with approval gates.

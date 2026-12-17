@@ -155,6 +155,27 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result["passed"], 2)
 
 
+class RetrievalSignalTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "vault"
+        self.vault = Vault.init(self.root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_frontmatter_description_is_searchable(self):
+        from agentmem.frontmatter import dump_frontmatter, split_frontmatter
+        entry = self.vault.add_entry("skills", "Short title", "Body without the trigger words.",
+                                     tags=[], source="s", today=TODAY)
+        meta, body = split_frontmatter(entry.path.read_text(encoding="utf-8"))
+        meta["name"] = "widget-helper"
+        meta["description"] = "beta widget builder for release checks"
+        entry.path.write_text(dump_frontmatter(meta, body), encoding="utf-8")
+        hits = search(self.vault, "beta widget builder")
+        self.assertEqual(hits[0].entry.id, entry.id)
+
+
 class CjkAndInboxTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

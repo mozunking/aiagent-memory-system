@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-17
+
+### Added
+- Frontmatter `name` and `description` are now indexed at x2 weight (skills and role cards
+  become findable by their trigger text).
+- Relative path tokens are indexed; title/tag coverage nudges ranking after BM25
+  (`1 + 0.45*title_cov + 0.15*tag_cov`).
+- Regression test for frontmatter description recall (50 tests total).
+
+### Performance note
+- Local 12-query eval: recall@5 stays 1.000, MRR improves 0.792 → 0.806 after the new
+  signals (same query set; deterministic, offline).
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
@@ -37,5 +50,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bilingual README (English / 简体中文), three SVG diagrams, docs, community files,
   GitHub Actions CI and a tag-triggered release workflow.
 
+[0.3.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.1.0

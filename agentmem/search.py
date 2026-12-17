@@ -69,7 +69,14 @@ def _field_tokens(entry: Entry) -> Counter:
     c.update(tokenize(entry.title) * 3)
     for tag in entry.tags:
         c.update(tokenize(tag) * 2)
+    # frontmatter name/description are high-signal for skills and role cards
+    for key in ("name", "description"):
+        value = entry.meta.get(key)
+        if value:
+            c.update(tokenize(str(value)) * 2)
     c.update(tokenize(entry.id))
+    # path tokens help entries whose library/skill name is part of the path
+    c.update(tokenize(entry.rel.replace("/", " ").replace("-", " ")))
     c.update(tokenize(entry.body))
     return c
 
@@ -100,6 +107,9 @@ def search(vault: Vault, query: str, k: int = 8, library: Optional[str] = None,
         return []
 
     counters = [_field_tokens(e) for e in docs]
+    title_sets = [set(tokenize(e.title)) for e in docs]
+    tag_sets = [set(tokenize(" ".join(e.tags))) for e in docs]
+    q_size = len(q_set)
     lengths = [sum(c.values()) or 1 for c in counters]
     avgdl = sum(lengths) / len(lengths)
     n_docs = len(docs)
@@ -130,6 +140,14 @@ def search(vault: Vault, query: str, k: int = 8, library: Optional[str] = None,
             score *= 0.85 + 0.15 * math.exp(-age / 365.0)
         scores.append(score)
         matched_terms.append(matched)
+
+    # field coverage nudge: a title covering more query terms is usually the target
+    for i, e in enumerate(docs):
+        if scores[i] <= 0:
+            continue
+        title_cov = len(set(q_set) & title_sets[i]) / q_size
+        tag_cov = len(set(q_set) & tag_sets[i]) / q_size
+        scores[i] *= 1.0 + 0.45 * title_cov + 0.15 * tag_cov
 
     # confidence nudge
     conf_weight = {"high": 1.05, "medium": 1.0, "low": 0.95}

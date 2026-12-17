@@ -14,14 +14,18 @@ graph. No API key and no embedding model are required for v0.1.
    Example: `部署预算` becomes `部`, `署`, `预`, `算`, `部署`, `署预`, `预算`; unigrams
    keep single-character queries working, bigrams keep multi-character matches precise,
    and no dictionary or segmentation model is needed.
-2. **Weight fields** by repeating tokens: title x3, tags x2, id x1, body x1.
+2. **Weight fields** by repeating tokens: title x3, tags x2, frontmatter
+   `name`/`description` x2, id x1, relative path x1, body x1. Path and description
+   tokens make skill and role-card trigger text searchable.
 3. **Score with BM25** (`k1 = 1.5`, `b = 0.75`) over the weighted token stream.
-4. **Nudge** active matches by freshness (`last_verified`, 365-day decay, floor 0.85) and
+4. **Boost field coverage** for matching documents: `×(1 + 0.45×title_cov +
+   0.15×tag_cov)`, where coverage is the share of query terms present in the title/tags.
+5. **Nudge** active matches by freshness (`last_verified`, 365-day decay, floor 0.85) and
    confidence (`high` x1.05, `medium` x1.0, `low` x0.95).
-5. **Expand the graph**: for the 20 strongest seed hits, a link to another entry adds up to
+6. **Expand the graph**: for the 20 strongest seed hits, a link to another entry adds up to
    20% of the seed's score to the linked entry (one hop). This borrows the associative
    intuition of HippoRAG and A-MEM without requiring a graph database.
-6. **Filter and rank**: `status: active` only by default; `--all` includes superseded and
+7. **Filter and rank**: `status: active` only by default; `--all` includes superseded and
    archived entries. Return top-k with `--explain` reasons.
 
 ## Example
