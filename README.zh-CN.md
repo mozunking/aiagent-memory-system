@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/mozunking/aiagent-memory-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mozunking/aiagent-memory-system/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
 [![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue.svg)](CHANGELOG.md)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC_BY_4.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -56,7 +56,7 @@ Agent 周一很好用，周二就把约定忘了。加长上下文有帮助，�
 
 ## 快速开始
 
-需要 Python 3.9+，无其他依赖。
+需要 Python 3.10+，无其他依赖。
 
 ```bash
 git clone https://github.com/mozunking/aiagent-memory-system.git
@@ -196,7 +196,7 @@ $ agentmem -C examples/vault search "cache lockfile" --explain
 
 ## 验证口径
 
-- 36 个单元测试，CI 矩阵覆盖 Python 3.9–3.13。
+- 36 个单元测试，CI 矩阵覆盖 Python 3.10–3.13。
 - 暂不宣称任何性能或准确率基准；README 只贴自带示例库可复现的输出。
 - v0.1 召回是词法 + 图；向量后端与基准测试在[路线图](ROADMAP.md)里。
 
