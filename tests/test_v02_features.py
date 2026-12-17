@@ -208,5 +208,13 @@ class CjkAndInboxTests(unittest.TestCase):
         self.assertTrue((stray_dir / "INBOX-0001.md").is_file())
 
 
+    def test_expand_query_adds_synonyms_without_replacing(self):
+        from agentmem.search import expand_query
+        expanded = expand_query("release revert")
+        self.assertIn("release", expanded)
+        self.assertIn("rollback", expanded)
+        self.assertEqual(expand_query("no-known-term"), "no-known-term")
+
+
 if __name__ == "__main__":
     unittest.main()

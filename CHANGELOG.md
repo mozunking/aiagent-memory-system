@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.2] - 2026-12-17
+
+### Added
+- Optional conservative query synonym expansion (`search --expand`), off by default;
+  deterministic `expand_query()` and one unit test (51 tests total).
+
+### Changed
+- Example evaluation set expanded from 22 to 24 queries
+  (recall@5 = 1.000, MRR = 0.979 on the example vault).
+
 ## [0.3.1] - 2026-12-17
 
 ### Changed
@@ -56,6 +66,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bilingual README (English / 简体中文), three SVG diagrams, docs, community files,
   GitHub Actions CI and a tag-triggered release workflow.
 
+[0.3.2]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.3.2
 [0.3.1]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.3.1
 [0.3.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.2.0

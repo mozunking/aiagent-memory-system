@@ -14,6 +14,30 @@ _WORD_RE = re.compile(r"[a-z0-9_]+")
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
+# Optional, deterministic query expansion (off by default).
+_SYNONYMS = {
+    "revert": ["rollback"],
+    "rollback": ["revert"],
+    "documentation": ["docs"],
+    "docs": ["documentation"],
+    "brief": ["concise"],
+    "concise": ["brief"],
+    "cache": ["lockfile", "dependency"],
+    "browser": ["playwright"],
+    "deploy": ["release", "tag"],
+    "postmortem": ["incident", "timeline"],
+}
+
+
+def expand_query(query: str) -> str:
+    """Append synonyms for known query words; never replaces the original words."""
+    q = (query or "").lower()
+    extra = []
+    for key, values in _SYNONYMS.items():
+        if key in q:
+            extra.extend(v for v in values if v.lower() not in q)
+    return (query + " " + " ".join(dict.fromkeys(extra))).strip() if extra else query
+
 
 def tokenize(text: str) -> List[str]:
     """Latin words + CJK characters and bigrams.
@@ -91,7 +115,24 @@ def _links_of(entry: Entry) -> List[str]:
 
 
 def search(vault: Vault, query: str, k: int = 8, library: Optional[str] = None,
-           include_all: bool = False, today: Optional[_dt.date] = None) -> List[Hit]:
+           include_all: bool = False, today: Optional[_dt.date] = None,
+           expand: bool = False) -> List[Hit]:
+    if expand:
+        expanded = expand_query(query)
+        if expanded != query:
+            base = search(vault, query, k=max(k * 4, k + 20), library=library,
+                          include_all=include_all, today=today)
+            more = search(vault, expanded, k=max(k * 4, k + 20), library=library,
+                          include_all=include_all, today=today)
+            by_rel = {h.entry.rel: h for h in base}
+            for h in more:
+                if h.entry.rel in by_rel:
+                    by_rel[h.entry.rel].score += h.score * 0.30
+                else:
+                    h.score *= 0.50
+                    base.append(h)
+            base.sort(key=lambda h: (-h.score, h.entry.id, h.entry.rel))
+            return base[:max(1, k)]
     q_terms = tokenize(query)
     if not q_terms:
         raise VaultError("query has no searchable terms")

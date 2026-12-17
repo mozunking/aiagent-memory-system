@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentmem-3l8l"
-version = "0.3.1"
+version = "0.3.2"
 description = "3L8L: a local-first, auditable memory system for AI agents (three layers, eight libraries, governed writes, hybrid recall)."
 readme = "README.md"
 requires-python = ">=3.10"

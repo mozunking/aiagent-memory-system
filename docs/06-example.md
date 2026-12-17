@@ -67,7 +67,7 @@ The approval is recorded in the ledger; the entry is indexed automatically.
 $ agentmem -C examples/vault eval eval/queries.json
 PASS rank=1 query='cache lockfile hash' expect=KB-0002 got=KB-0002,EXP-0001,SKL-0001
 ...
-Eval: 22/22 queries passed · recall@5=1.000 · MRR=0.977 · PASS
+Eval: 24/24 queries passed · recall@5=1.000 · MRR=0.979 · PASS
 ```
 
 ## Verify a backup

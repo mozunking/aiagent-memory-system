@@ -133,6 +133,18 @@
       "expect": [
         "PLG-0001"
       ]
+    },
+    {
+      "query": "stale cache after dependency bump",
+      "expect": [
+        "EXP-0001"
+      ]
+    },
+    {
+      "query": "release rollback verification",
+      "expect": [
+        "PER-0001"
+      ]
     }
   ]
 }

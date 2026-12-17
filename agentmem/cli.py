@@ -119,7 +119,7 @@ def cmd_promote(args: argparse.Namespace) -> int:
 def cmd_search(args: argparse.Namespace) -> int:
     vault = _vault(args)
     hits = run_search(vault, " ".join(args.query), k=args.k, library=args.lib,
-                      include_all=args.all)
+                      include_all=args.all, expand=getattr(args, "expand", False))
     _print_hits(hits, args.explain, args.json)
     return 0
 
@@ -302,6 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--all", action="store_true", help="include superseded/archived entries")
     s.add_argument("--json", action="store_true")
     s.add_argument("--explain", action="store_true")
+    s.add_argument("--expand", action="store_true", help="append conservative synonyms for known query words")
     s.set_defaults(func=cmd_search)
 
     s = sub.add_parser("eval", help="run a JSON recall evaluation set")
