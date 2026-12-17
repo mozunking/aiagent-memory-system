@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentmem-3l8l"
+version = "0.1.0"
+description = "3L8L: a local-first, auditable memory system for AI agents (three layers, eight libraries, governed writes, hybrid recall)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "mozunking" }]
+keywords = ["agent-memory", "llm", "agent", "memory", "knowledge-graph", "governance", "local-first"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/mozunking/aiagent-memory-system"
+Repository = "https://github.com/mozunking/aiagent-memory-system"
+Issues = "https://github.com/mozunking/aiagent-memory-system/issues"
+Changelog = "https://github.com/mozunking/aiagent-memory-system/blob/main/CHANGELOG.md"
+
+[project.scripts]
+agentmem = "agentmem.cli:main"
+
+[tool.setuptools]
+packages = ["agentmem"]

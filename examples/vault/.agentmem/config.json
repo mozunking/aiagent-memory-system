@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "name": "agent-memory",
+  "libraries": [
+    {
+      "id": "discipline",
+      "name": "Discipline",
+      "layer": "discipline",
+      "path": "discipline",
+      "type": "rule",
+      "prefix": "RULE",
+      "unit": "file",
+      "description": "Hard rules and budgets. Human-approved changes only."
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge",
+      "layer": "sediment",
+      "path": "sediment/knowledge",
+      "type": "semantic",
+      "prefix": "KB",
+      "unit": "file",
+      "description": "Verified facts, values, paths, versions. Supersede, never overwrite."
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "layer": "sediment",
+      "path": "sediment/memory",
+      "type": "profile",
+      "prefix": "MEM",
+      "unit": "file",
+      "description": "Identity, user profile, preferences, resident core memory."
+    },
+    {
+      "id": "experience",
+      "name": "Experience",
+      "layer": "sediment",
+      "path": "sediment/experience",
+      "type": "episodic",
+      "prefix": "EXP",
+      "unit": "file",
+      "description": "Dated episodes: what happened, what broke, what it cost."
+    },
+    {
+      "id": "projects",
+      "name": "Projects",
+      "layer": "sediment",
+      "path": "sediment/projects",
+      "type": "working",
+      "prefix": "PRJ",
+      "unit": "file",
+      "description": "Active goals, state, decisions and open loops."
+    },
+    {
+      "id": "experts",
+      "name": "Experts",
+      "layer": "capability",
+      "path": "capability/experts",
+      "type": "persona",
+      "prefix": "PER",
+      "unit": "pack",
+      "description": "Reusable role cards and specialist personas."
+    },
+    {
+      "id": "skills",
+      "name": "Skills",
+      "layer": "capability",
+      "path": "capability/skills",
+      "type": "procedural",
+      "prefix": "SKL",
+      "unit": "skill",
+      "description": "Replayable procedures and playbooks."
+    },
+    {
+      "id": "plugins",
+      "name": "Plugins",
+      "layer": "capability",
+      "path": "capability/plugins",
+      "type": "tool",
+      "prefix": "PLG",
+      "unit": "file",
+      "description": "External tools, adapters and their install/audit records."
+    }
+  ],
+  "resident": {
+    "library": "memory",
+    "files": [
+      "MEMORY.md",
+      "USER.md",
+      "IDENTITY.md",
+      "SOUL.md"
+    ],
+    "budget_file": "MEMORY.md",
+    "max_lines": 48
+  },
+  "inbox": "inbox",
+  "stale_after_days": 180,
+  "default_k": 8,
+  "approval_required": [
+    "knowledge",
+    "memory",
+    "discipline"
+  ],
+  "budgets": {
+    "discipline": {
+      "lines": 147,
+      "bytes": 43000
+    }
+  },
+  "identity": {
+    "assistant_name": "Atlas",
+    "user_name": "Demo User"
+  }
+}

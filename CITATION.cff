@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Agent Memory System (3L8L)"
+abstract: "A local-first, auditable memory system for AI agents: three layers, eight libraries, governed writes, hybrid recall."
+type: software
+authors:
+  - family-names: "mozunking"
+    given-names: ""
+    alias: "mozunking"
+version: 0.1.0
+date-released: 2026-12-17
+license: MIT
+repository-code: https://github.com/mozunking/aiagent-memory-system
+keywords:
+  - agent-memory
+  - llm
+  - memory
+  - governance
+  - local-first

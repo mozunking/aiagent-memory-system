@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a memory mechanism, audit rule or interoperability feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the failure mode or workflow, not just the feature name.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Include whether it should be default, opt-in, or an external adapter.
+    validations:
+      required: true
+  - type: textarea
+    id: prior
+    attributes:
+      label: Prior art (optional)
+      description: Link high-star repos or papers you studied and say what you would borrow or reject.
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: I understand the default runtime must stay dependency-free.
+          required: true
+        - label: I understand automatic promotion into knowledge/discipline is a non-goal.
+          required: true

@@ -1,0 +1,77 @@
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from agentmem.cli import main
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "vault"
+        self._run(["init", str(self.root), "--assistant-name", "Atlas", "--user-name", "Demo"])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _run(self, argv):
+        out = io.StringIO()
+        err = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = main(argv)
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_init_add_search_audit_flow(self):
+        rc, out, _ = self._run(["-C", str(self.root), "add", "experience", "--title", "Deploy lesson",
+                                "--body", "Run the smoke test before deploying.", "--tags", "deploy",
+                                "--source", "session"])
+        self.assertEqual(rc, 0)
+        self.assertIn("EXP-0001", out)
+        rc, out, _ = self._run(["-C", str(self.root), "search", "deploy smoke", "--explain"])
+        self.assertEqual(rc, 0)
+        self.assertIn("Deploy lesson", out)
+        rc, out, _ = self._run(["-C", str(self.root), "audit", "--strict", "--json"])
+        self.assertEqual(rc, 0)
+        self.assertTrue(json.loads(out)["ok"])
+
+    def test_approval_gate_exit_code(self):
+        rc, _, err = self._run(["-C", str(self.root), "add", "knowledge", "--title", "Fact",
+                                "--body", "body", "--source", "s"])
+        self.assertEqual(rc, 2)
+        self.assertIn("approval required", err)
+        rc, _, _ = self._run(["-C", str(self.root), "add", "knowledge", "--title", "Fact",
+                              "--body", "body", "--source", "s", "--approve"])
+        self.assertEqual(rc, 0)
+
+    def test_capture_promote_and_graph_json(self):
+        rc, out, _ = self._run(["-C", str(self.root), "capture", "--text", "Quick note\nDetails",
+                                "--source", "session"])
+        self.assertEqual(rc, 0)
+        rc, out, _ = self._run(["-C", str(self.root), "promote", "INBOX-0001", "--to", "projects"])
+        self.assertEqual(rc, 0)
+        self.assertIn("PRJ-0001", out)
+        rc, out, _ = self._run(["-C", str(self.root), "graph", "--format", "json"])
+        self.assertEqual(rc, 0)
+        graph = json.loads(out)
+        self.assertEqual(len(graph["nodes"]), 5)  # 4 resident files + 1 entry
+
+    def test_stats_and_backup(self):
+        out_file = Path(self.tmp.name) / "b.tar.gz"
+        rc, out, _ = self._run(["-C", str(self.root), "backup", "--out", str(out_file)])
+        self.assertEqual(rc, 0)
+        self.assertTrue(out_file.is_file())
+        rc, out, _ = self._run(["-C", str(self.root), "stats", "--json"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out)["libraries"], 8)
+
+    def test_unknown_library_returns_2(self):
+        rc, _, err = self._run(["-C", str(self.root), "add", "nope", "--title", "x", "--body", "y"])
+        self.assertEqual(rc, 2)
+        self.assertIn("unknown library", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

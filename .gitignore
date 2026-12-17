@@ -1,0 +1,17 @@
+.DS_Store
+*.log
+*.bak
+*.bak-*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.prepublish/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/

@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in agentmem or the audit gates is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Command, expected result, actual result. Paste output, not a screenshot only.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: A synthetic vault is enough. Remove any secrets and personal data first.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "agentmem 0.1.0 / Python 3.12"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed secrets, personal data and machine paths from the report.
+          required: true
