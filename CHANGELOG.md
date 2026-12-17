@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.1] - 2026-12-17
+
+### Changed
+- Expanded the bundled example evaluation set from 9 to 22 queries
+  (recall@5 = 1.000, MRR = 0.977 on the example vault); CI uses it as a regression gate.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
@@ -50,6 +56,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bilingual README (English / 简体中文), three SVG diagrams, docs, community files,
   GitHub Actions CI and a tag-triggered release workflow.
 
+[0.3.1]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.3.1
 [0.3.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mozunking/aiagent-memory-system/releases/tag/v0.1.0

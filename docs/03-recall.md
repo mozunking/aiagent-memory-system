@@ -77,7 +77,7 @@ Recall changes are regression-tested with a small JSON query set:
 $ agentmem -C examples/vault eval eval/queries.json
 PASS rank=1 query='cache lockfile hash' expect=KB-0002 got=KB-0002,EXP-0001,SKL-0001
 ...
-Eval: 9/9 queries passed · recall@5=1.000 · MRR=1.000 · PASS
+Eval: 22/22 queries passed · recall@5=1.000 · MRR=0.977 · PASS
 ```
 
 A query passes only when every expected id is in the top-k results. Use `"all": true`

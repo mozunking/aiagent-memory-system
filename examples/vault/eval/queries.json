@@ -1,14 +1,138 @@
 {
   "k": 5,
   "queries": [
-    {"query": "cache lockfile hash", "expect": ["KB-0002"]},
-    {"query": "stale dependency restored", "expect": ["EXP-0001"]},
-    {"query": "release checklist audit smoke", "expect": ["SKL-0001"]},
-    {"query": "docs site migration", "expect": ["PRJ-0001"]},
-    {"query": "concise status updates", "expect": ["MEM-0001"]},
-    {"query": "release reviewer rollback", "expect": ["PER-0001"]},
-    {"query": "Playwright browser smoke", "expect": ["PLG-0001"]},
-    {"query": "UTC timestamps incident", "expect": ["KB-0003"]},
-    {"query": "superseded cache key excludes lockfile", "expect": ["KB-0001"], "all": true}
+    {
+      "query": "cache lockfile hash",
+      "expect": [
+        "KB-0002"
+      ]
+    },
+    {
+      "query": "stale dependency restored",
+      "expect": [
+        "EXP-0001"
+      ]
+    },
+    {
+      "query": "release checklist audit smoke",
+      "expect": [
+        "SKL-0001"
+      ]
+    },
+    {
+      "query": "docs site migration",
+      "expect": [
+        "PRJ-0001"
+      ]
+    },
+    {
+      "query": "concise status updates",
+      "expect": [
+        "MEM-0001"
+      ]
+    },
+    {
+      "query": "release reviewer rollback",
+      "expect": [
+        "PER-0001"
+      ]
+    },
+    {
+      "query": "Playwright browser smoke",
+      "expect": [
+        "PLG-0001"
+      ]
+    },
+    {
+      "query": "UTC timestamps incident",
+      "expect": [
+        "KB-0003"
+      ]
+    },
+    {
+      "query": "superseded cache key excludes lockfile",
+      "expect": [
+        "KB-0001"
+      ],
+      "all": true
+    },
+    {
+      "query": "incident notes time zones",
+      "expect": [
+        "KB-0003"
+      ]
+    },
+    {
+      "query": "dependency bump stale cache",
+      "expect": [
+        "EXP-0001"
+      ]
+    },
+    {
+      "query": "four step release gate",
+      "expect": [
+        "SKL-0001"
+      ]
+    },
+    {
+      "query": "browser smoke runner pinned",
+      "expect": [
+        "PLG-0001"
+      ]
+    },
+    {
+      "query": "role card release reviewer",
+      "expect": [
+        "PER-0001"
+      ]
+    },
+    {
+      "query": "lockfile hash CI cache",
+      "expect": [
+        "KB-0002"
+      ]
+    },
+    {
+      "query": "documentation migration outline",
+      "expect": [
+        "PRJ-0001"
+      ]
+    },
+    {
+      "query": "short status updates user",
+      "expect": [
+        "MEM-0001"
+      ]
+    },
+    {
+      "query": "cache invalidation lockfile",
+      "expect": [
+        "KB-0002"
+      ]
+    },
+    {
+      "query": "release tag green commit",
+      "expect": [
+        "SKL-0001"
+      ]
+    },
+    {
+      "query": "stale dependency tree",
+      "expect": [
+        "EXP-0001"
+      ]
+    },
+    {
+      "query": "incident UTC convention",
+      "expect": [
+        "KB-0003"
+      ]
+    },
+    {
+      "query": "Playwright CLI pinned version",
+      "expect": [
+        "PLG-0001"
+      ]
+    }
   ]
 }
