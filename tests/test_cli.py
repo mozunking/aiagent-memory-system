@@ -94,6 +94,22 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("unknown library", err)
 
+    def test_missing_input_file_returns_2_without_traceback(self):
+        missing = str(Path(self.tmp.name) / "does-not-exist.md")
+        rc, _, err = self._run(["-C", str(self.root), "add", "experience", "--title", "T",
+                                "--body-file", missing])
+        self.assertEqual(rc, 2)
+        self.assertIn("error: cannot read --body-file", err)
+        rc, _, err = self._run(["-C", str(self.root), "capture", "--text-file", missing])
+        self.assertEqual(rc, 2)
+        self.assertIn("error: cannot read --text-file", err)
+
+    def test_unwritable_graph_output_returns_2(self):
+        target = Path(self.tmp.name) / "no-such-dir" / "graph.mmd"
+        rc, _, err = self._run(["-C", str(self.root), "graph", "--out", str(target)])
+        self.assertEqual(rc, 2)
+        self.assertIn("error: cannot write", err)
+
 
 if __name__ == "__main__":
     unittest.main()

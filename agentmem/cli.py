@@ -30,6 +30,23 @@ def _vault(args: argparse.Namespace) -> Vault:
     return Vault(raw)
 
 
+def _read_input(path: str, flag: str) -> str:
+    """Read a user-supplied file, turning OS errors into a clean CLI error."""
+    p = Path(path).expanduser()
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise VaultError(f"cannot read {flag} {p}: {exc.strerror or exc}") from exc
+
+
+def _write_output(path: str, text: str) -> None:
+    p = Path(path).expanduser()
+    try:
+        p.write_text(text, encoding="utf-8")
+    except OSError as exc:
+        raise VaultError(f"cannot write {p}: {exc.strerror or exc}") from exc
+
+
 def _print_hits(hits: List[Hit], explain: bool, as_json: bool) -> None:
     if as_json:
         print(json.dumps([h.to_dict() for h in hits], ensure_ascii=False, indent=2))
@@ -59,7 +76,7 @@ def cmd_add(args: argparse.Namespace) -> int:
     vault = _vault(args)
     body = args.body
     if args.body_file:
-        body = Path(args.body_file).read_text(encoding="utf-8")
+        body = _read_input(args.body_file, "--body-file")
     if not body:
         raise VaultError("provide --body or --body-file")
     entry = vault.add_entry(
@@ -77,7 +94,7 @@ def cmd_supersede(args: argparse.Namespace) -> int:
     vault = _vault(args)
     body = args.body
     if args.body_file:
-        body = Path(args.body_file).read_text(encoding="utf-8")
+        body = _read_input(args.body_file, "--body-file")
     if not body:
         raise VaultError("provide --body or --body-file")
     old, new = vault.supersede(
@@ -99,7 +116,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
     vault = _vault(args)
     text = args.text
     if args.text_file:
-        text = Path(args.text_file).read_text(encoding="utf-8")
+        text = _read_input(args.text_file, "--text-file")
     if not text:
         raise VaultError("provide --text or --text-file")
     path = vault.capture(text, source=args.source, title=args.title, tags=_split_list(args.tags))
@@ -144,7 +161,7 @@ def cmd_graph(args: argparse.Namespace) -> int:
     else:
         out = to_json(graph)
     if args.out:
-        Path(args.out).write_text(out, encoding="utf-8")
+        _write_output(args.out, out)
         print(f"wrote {args.out} ({len(graph['nodes'])} nodes, {len(graph['edges'])} edges)")
     else:
         print(out, end="")
