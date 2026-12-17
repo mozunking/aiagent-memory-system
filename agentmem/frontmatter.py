@@ -21,17 +21,64 @@ def split_frontmatter(text: str) -> Tuple[Dict[str, Any], str]:
     return parse_yaml_subset(m.group(1)), text[m.end():]
 
 
+def _unquote(v: str) -> str:
+    """Strip surrounding quotes and undo the escapes written by _fmt."""
+    inner = v[1:-1]
+    if v[0] == "'":
+        return inner.replace("''", "'")
+    out: List[str] = []
+    i = 0
+    while i < len(inner):
+        ch = inner[i]
+        if ch == "\\" and i + 1 < len(inner) and inner[i + 1] in ("\\", '"'):
+            out.append(inner[i + 1])
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def _split_inline_list(inner: str) -> List[str]:
+    """Split a YAML inline list on commas that are outside quoted items."""
+    parts: List[str] = []
+    buf: List[str] = []
+    quote: str | None = None
+    i = 0
+    while i < len(inner):
+        ch = inner[i]
+        if quote is not None:
+            buf.append(ch)
+            if ch == "\\" and quote == '"' and i + 1 < len(inner):
+                buf.append(inner[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"') and not "".join(buf).strip():
+            quote = ch
+            buf.append(ch)
+        elif ch == ",":
+            parts.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    parts.append("".join(buf))
+    return [part.strip() for part in parts if part.strip()]
+
+
 def _scalar(value: str) -> Any:
     v = value.strip()
     if v == "":
         return ""
     if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
-        return v[1:-1]
+        return _unquote(v)
     if v.startswith("[") and v.endswith("]"):
         inner = v[1:-1].strip()
         if not inner:
             return []
-        return [_scalar(part) for part in inner.split(",") if part.strip()]
+        return [_scalar(part) for part in _split_inline_list(inner)]
     low = v.lower()
     if low in ("true", "false"):
         return low == "true"
@@ -71,6 +118,9 @@ def _needs_quote(value: str) -> bool:
     if value[-1] in (" ", ":"):
         return True
     if ": " in value or " #" in value or "\n" in value or "\t" in value:
+        return True
+    # inline-list syntax: a comma or bracket inside an item must be quoted
+    if "," in value or "[" in value or "]" in value:
         return True
     return value.lower() in ("true", "false", "null", "~", "yes", "no")
 
