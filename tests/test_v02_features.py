@@ -64,6 +64,12 @@ class SupersedeTests(unittest.TestCase):
         with self.assertRaises(VaultError):
             self.vault.supersede(old.id, "Three", "Body 3", source="s", today=TODAY)
 
+    def test_supersede_resident_core_is_refused_with_clear_error(self):
+        with self.assertRaises(VaultError) as ctx:
+            self.vault.supersede("CORE-MEMORY", "New core", "New body", source="s", approve=True)
+        self.assertIn("resident core files are edited directly", str(ctx.exception))
+        self.assertEqual(list(self.vault.entry_map()), [])
+
 
 class BackupVerifyTests(unittest.TestCase):
     def setUp(self):
