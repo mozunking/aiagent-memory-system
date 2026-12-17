@@ -171,6 +171,7 @@ $ agentmem -C examples/vault search "cache lockfile" --explain
 - **历史**：被取代条目必须有 `valid_to` 与可解析的 `superseded_by`。
 - **链接与索引**：frontmatter 链接、Markdown 相对链接、`INDEX.md` 登记。
 - **卫生**：凭据形状字符串（错误）、`last_verified` 过期（警告）、本机绝对路径（警告）。
+  扫描范围覆盖规则文件、登记条目、常驻核心文件与待分拣的 inbox 捕获。
 
 `agentmem audit --strict` 会把警告也当失败。CI 还在干净示例库与注入违规两侧都跑。
 
@@ -199,7 +200,7 @@ $ agentmem -C examples/vault search "cache lockfile" --explain
 
 ## 验证口径
 
-- 50 个单元测试，CI 矩阵覆盖 Python 3.10–3.13。
+- 58 个单元测试，CI 矩阵覆盖 Python 3.10–3.13。
 - 不宣称跨系统准确率基准；自带示例库配 9 条确定性评估查询（recall@5=1.000、MRR=1.000），CI 当回归闸跑。
 - v0.1 召回是词法 + 图；向量后端与基准测试在[路线图](ROADMAP.md)里。
 

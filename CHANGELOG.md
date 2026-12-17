@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Frontmatter round-trip: double-quoted values with escaped quotes are unescaped on parse,
+  and inline-list items containing commas or brackets stay quoted, so titles and tags
+  survive rewrites (for example `supersede` re-serializing the old entry).
+- `supersede` on a resident core file (`CORE-MEMORY`, `CORE-USER`, …) now raises the
+  intended "resident core files are edited directly" error instead of "entry not found".
+- `add --body-file`, `supersede --body-file`, `capture --text-file` and `graph --out`
+  report a clean error (exit 2) for missing or unwritable paths instead of a traceback.
+
+### Changed
+- `audit` now scans resident core files and pending `inbox/INBOX-*.md` captures for
+  secrets and machine-specific absolute paths; previously only discipline rules and
+  registered entries were scanned.
+- Removed the unused `_iso` helper in `vault.py`.
+- Tests: 58 (8 regression tests added; all fail on v0.3.0 and pass with these fixes).
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

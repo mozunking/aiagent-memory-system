@@ -177,7 +177,8 @@ prove the gates can fail. See [docs/02-write-governance.md](docs/02-write-govern
 - **History**: superseded entries carry `valid_to` and a resolvable `superseded_by`.
 - **Links & indexes**: frontmatter links, Markdown links, and `INDEX.md` registration.
 - **Hygiene**: credential-shaped strings (error), stale `last_verified` (warning),
-  machine-specific absolute paths (warning).
+  machine-specific absolute paths (warning). Scanned across rules, entries, resident core
+  files and pending inbox captures.
 
 Run `agentmem audit --strict` to make warnings fail the build. CI also runs the suite on a
 clean example vault and on seeded failures.
@@ -208,7 +209,7 @@ clean example vault and on seeded failures.
 
 ## Verification honesty
 
-- Tests: 50 unit tests, stable on Python 3.10–3.13 (CI matrix).
+- Tests: 58 unit tests, stable on Python 3.10–3.13 (CI matrix).
 - No cross-system accuracy benchmark is claimed. The bundled example ships a deterministic
   9-query evaluation set (recall@5 = 1.000, MRR = 1.000) that CI runs as a regression gate.
 - Retrieval is lexical + graph in v0.1; embeddings and a benchmark harness are on the

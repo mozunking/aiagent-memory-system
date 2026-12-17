@@ -114,6 +114,19 @@ class AuditTests(unittest.TestCase):
         report = audit(self.vault, today=TODAY)
         self.assertIn(("warning", "LOCAL_PATH"), self._codes(report))
 
+    def test_secret_in_inbox_capture_is_error(self):
+        token = "gh" + "p_" + "B" * 24
+        self.vault.capture("pasted note\ntoken: " + token, source="session")
+        report = audit(self.vault, today=TODAY)
+        self.assertIn(("error", "SECRET"), self._codes(report))
+
+    def test_secret_in_resident_core_is_error(self):
+        token = "gh" + "p_" + "C" * 24
+        mem = self.root / "sediment" / "memory" / "MEMORY.md"
+        mem.write_text(mem.read_text(encoding="utf-8") + "\n- leaked " + token + "\n", encoding="utf-8")
+        report = audit(self.vault, today=TODAY)
+        self.assertIn(("error", "SECRET"), self._codes(report))
+
 
 if __name__ == "__main__":
     unittest.main()
