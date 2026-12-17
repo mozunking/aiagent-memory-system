@@ -177,6 +177,14 @@ def audit(vault: Vault, today: Optional[_dt.date] = None, strict: bool = False) 
             report.add("error", "RESIDENT_BUDGET", str(resident.get("budget_file", "MEMORY.md")),
                        f"{mem_lines} lines exceeds the {limit}-line resident budget")
 
+    # 2b) resident core files are injected every session: scan them like entries
+    resident_dir = vault.lib_path(resident.get("library", "memory"))
+    for name in vault.resident_files():
+        path = resident_dir / name
+        if path.is_file():
+            rel = path.relative_to(vault.root).as_posix()
+            _scan_text(path.read_text(encoding="utf-8", errors="ignore"), rel, report)
+
     # 3) indexes exist + entries
     for lib in vault.libraries:
         if lib["id"] == "discipline":
@@ -267,10 +275,14 @@ def audit(vault: Vault, today: Optional[_dt.date] = None, strict: bool = False) 
         if sb and str(sb) not in by_id:
             report.add("error", "BROKEN_SUPERSEDED_BY", e.rel, f"superseded_by target not found: {sb}")
 
-    # pending inbox is informational only
+    # pending inbox is informational; items are still scanned because capture is schema-light
     inbox = vault.inbox_dir()
-    pending = len(list(inbox.glob("INBOX-*.md"))) if inbox.is_dir() else 0
+    pending_items = sorted(inbox.glob("INBOX-*.md")) if inbox.is_dir() else []
+    pending = len(pending_items)
     report.counts["inbox_pending"] = pending
+    for item in pending_items:
+        rel = item.relative_to(vault.root).as_posix()
+        _scan_text(item.read_text(encoding="utf-8", errors="ignore"), rel, report)
     if pending:
         report.add("info", "INBOX_PENDING", "inbox/", f"{pending} capture(s) awaiting triage")
     return report

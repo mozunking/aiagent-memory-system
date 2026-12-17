@@ -36,6 +36,22 @@ class FrontmatterTests(unittest.TestCase):
         self.assertEqual(meta, {})
         self.assertEqual(body, "just text")
 
+    def test_roundtrip_restores_escaped_quotes(self):
+        for title in ['He said "x: y"', '"quoted"', 'a: b "c"']:
+            text = dump_frontmatter({"title": title}, "Body")
+            parsed, _ = split_frontmatter(text)
+            self.assertEqual(parsed["title"], title, text)
+
+    def test_roundtrip_list_items_with_commas_and_brackets(self):
+        tags = ["a, b", "ci", "x[y]", "plain"]
+        text = dump_frontmatter({"tags": tags}, "Body")
+        parsed, _ = split_frontmatter(text)
+        self.assertEqual(parsed["tags"], tags, text)
+
+    def test_inline_list_keeps_quoted_commas(self):
+        meta = parse_yaml_subset('tags: ["a, b", c, \'d, e\']\n')
+        self.assertEqual(meta["tags"], ["a, b", "c", "d, e"])
+
 
 if __name__ == "__main__":
     unittest.main()

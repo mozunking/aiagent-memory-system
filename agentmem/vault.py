@@ -81,15 +81,6 @@ def _today() -> _dt.date:
     return _dt.date.today()
 
 
-def _iso(d: Any) -> Optional[str]:
-    if d is None or d == "":
-        return None
-    if isinstance(d, (_dt.date, _dt.datetime)):
-        return d.isoformat()[:10] if isinstance(d, _dt.date) and not isinstance(d, _dt.datetime) else d.date().isoformat()
-    s = str(d).strip()
-    return s[:10] if s else None
-
-
 class Vault:
     """A 3L8L vault rooted at a directory containing `.agentmem/config.json`."""
 
@@ -410,7 +401,7 @@ class Vault:
         History is preserved: the old file keeps its body and gets
         status=superseded, superseded_by=<new id>, valid_to=<new valid_from>.
         """
-        entries = {e.id: e for e in self.iter_entries()}
+        entries = {e.id: e for e in self.iter_entries(include_resident=True)}
         old = entries.get(old_id)
         if old is None:
             raise VaultError(f"entry not found: {old_id}")

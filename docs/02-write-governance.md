@@ -129,9 +129,9 @@ for the reasoning behind hard rule budgets.
 | `SUPERSEDED_MISSING` | error | superseded entry lacks `valid_to` or `superseded_by` |
 | `UNREGISTERED` | error | entry is not listed in its library `INDEX.md` |
 | `INDEX_MISSING` | error | library index file is missing |
-| `SECRET` | error | credential-shaped string found |
+| `SECRET` | error | credential-shaped string found in rules, entries, resident core or inbox |
 | `STALE` | warning | `last_verified` is older than the configured limit |
-| `LOCAL_PATH` | warning | machine-specific absolute path found |
+| `LOCAL_PATH` | warning | machine-specific absolute path in rules, entries, resident core or inbox |
 | `DUPLICATE_TITLE` | warning | two entries share a title |
 | `INBOX_PENDING` | info | captured items await triage |
 
