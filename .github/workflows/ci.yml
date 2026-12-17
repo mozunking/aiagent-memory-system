@@ -38,6 +38,9 @@ jobs:
       - name: Example vault must pass strict audit
         run: agentmem -C examples/vault audit --strict
 
+      - name: Example vault eval set
+        run: agentmem -C examples/vault eval eval/queries.json
+
       - name: Secret scan
         run: python scripts/secret_scan.py
 

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import tarfile
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -362,19 +363,18 @@ class Vault:
         inbox = self.inbox_dir()
         candidate = Path(inbox_ref)
         if not candidate.is_absolute():
-            if candidate.exists():
-                pass
-            elif (self.root / inbox_ref).exists():
-                candidate = self.root / inbox_ref
-            elif (inbox / inbox_ref).exists():
-                candidate = inbox / inbox_ref
-            elif (inbox / (inbox_ref + ".md")).exists():
-                candidate = inbox / (inbox_ref + ".md")
-            else:
+            # Resolve against the inbox first, never against the process cwd.
+            options = [inbox / inbox_ref, inbox / (inbox_ref + ".md")]
+            resolved = next((p for p in options if p.is_file()), None)
+            if resolved is None:
+                root_candidate = self.root / inbox_ref
+                resolved = root_candidate if root_candidate.is_file() else None
+            if resolved is None:
                 matches = sorted(inbox.glob(f"*{inbox_ref}*.md"))
                 if len(matches) != 1:
                     raise VaultError(f"cannot resolve inbox item: {inbox_ref}")
-                candidate = matches[0]
+                resolved = matches[0]
+            candidate = resolved
         if not candidate.is_file():
             raise VaultError(f"inbox item not found: {candidate}")
         if candidate.suffix != ".md":
@@ -395,6 +395,52 @@ class Vault:
                      approved=bool(approve))
         return entry
 
+    # ------------------------------------------------------------- supersede
+    def supersede(self, old_id: str, title: str, body: str,
+                  tags: Optional[Iterable[str]] = None,
+                  source: str = "manual",
+                  links: Optional[Iterable[str]] = None,
+                  confidence: Optional[str] = None,
+                  approve: bool = False, actor: str = "agent",
+                  today: Optional[_dt.date] = None,
+                  summary: Optional[str] = None,
+                  valid_from: Optional[str] = None) -> Tuple[Entry, Entry]:
+        """Create a replacement entry and mark the old one superseded atomically.
+
+        History is preserved: the old file keeps its body and gets
+        status=superseded, superseded_by=<new id>, valid_to=<new valid_from>.
+        """
+        entries = {e.id: e for e in self.iter_entries()}
+        old = entries.get(old_id)
+        if old is None:
+            raise VaultError(f"entry not found: {old_id}")
+        if old.resident:
+            raise VaultError("resident core files are edited directly, not superseded")
+        if old.status != "active":
+            raise VaultError(f"only active entries can be superseded (current status: {old.status})")
+        day = _today() if today is None else today
+        iso = valid_from or day.isoformat()
+        link_list = [str(x).strip() for x in (links or []) if str(x).strip()]
+        if old_id not in link_list:
+            link_list.append(old_id)
+        new = self.add_entry(
+            old.library, title, body,
+            tags=(list(tags) if tags is not None else old.tags),
+            source=source or "manual", links=link_list,
+            confidence=confidence or str(old.meta.get("confidence", "medium")),
+            status="active", valid_from=iso, approve=approve, actor=actor,
+            today=day, summary=summary,
+        )
+        meta = dict(old.meta)
+        meta["status"] = "superseded"
+        meta["superseded_by"] = new.id
+        meta["valid_to"] = iso
+        old.path.write_text(dump_frontmatter(meta, old.body), encoding="utf-8")
+        old.meta = meta
+        self._ledger("supersede", actor=actor, old=old_id, new=new.id,
+                     library=old.library, approved=bool(approve))
+        return old, new
+
     # --------------------------------------------------------------- backup
     def backup(self, out_path: str | Path) -> Dict[str, Any]:
         out = Path(out_path).expanduser()
@@ -408,3 +454,48 @@ class Vault:
         self._ledger("backup", actor="agent", path=str(out), sha256=digest)
         return {"path": str(out), "size": out.stat().st_size, "sha256": digest,
                 "files": len(files)}
+
+
+def verify_backup(backup_path: str | Path) -> Dict[str, Any]:
+    """Verify a tar.gz backup: sidecar sha256, safe member paths, vault structure."""
+    backup = Path(backup_path).expanduser().resolve()
+    if not backup.is_file():
+        raise VaultError(f"backup not found: {backup}")
+    sidecar = backup.parent / (backup.name + ".sha256")
+    if not sidecar.is_file():
+        raise VaultError(f"missing sha256 sidecar: {sidecar.name}")
+    try:
+        expected = sidecar.read_text(encoding="utf-8").split()[0].strip().lower()
+    except Exception as exc:
+        raise VaultError(f"cannot read sha256 sidecar: {exc}") from exc
+    digest = hashlib.sha256(backup.read_bytes()).hexdigest()
+    if expected != digest:
+        raise VaultError("sha256 mismatch: backup does not match its sidecar")
+    try:
+        with tarfile.open(backup, "r:gz") as tar:
+            members = tar.getmembers()
+            for m in members:
+                p = Path(m.name)
+                if p.is_absolute() or ".." in p.parts:
+                    raise VaultError(f"unsafe path in backup: {m.name}")
+                if not (m.isreg() or m.isdir()):
+                    raise VaultError(f"unsupported member type in backup: {m.name}")
+            names = {m.name for m in members}
+            if ".agentmem/config.json" not in names:
+                raise VaultError("not an agentmem backup (missing .agentmem/config.json)")
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    tar.extractall(tmp, filter="data")
+                except TypeError:  # Python < 3.12
+                    tar.extractall(tmp)
+                v = Vault(tmp)
+                entries = len(v.iter_entries())
+    except tarfile.TarError as exc:
+        raise VaultError(f"invalid tar.gz backup: {exc}") from exc
+    return {
+        "ok": True,
+        "path": str(backup),
+        "sha256": digest,
+        "files": len(members),
+        "entries": entries,
+    }

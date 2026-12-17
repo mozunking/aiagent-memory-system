@@ -20,6 +20,9 @@ PATTERNS = [
     ("private-key", re.compile("BEGIN [A-Z ]+PRIVATE" + " KEY")),
     ("bearer", re.compile("Bear" + "er [A-Za-z0-9._-]{20,}")),
     ("local-path", re.compile("(?<![\\w.])/(?:" + "root|Users|sdcard|home" + ")/[A-Za-z0-9_./-]+")),
+    ("email", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+    ("phone-cn", re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")),
+    ("internal-ip", re.compile(r"(?<![\w.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?![\w.])")),
 ]
 
 

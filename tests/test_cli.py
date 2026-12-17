@@ -67,6 +67,28 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(out)["libraries"], 8)
 
+    def test_supersede_eval_and_verify_cli(self):
+        rc, out, _ = self._run(["-C", str(self.root), "add", "knowledge", "--title", "Old fact",
+                                "--body", "body v1", "--source", "s", "--approve"])
+        self.assertEqual(rc, 0)
+        rc, out, _ = self._run(["-C", str(self.root), "supersede", "KB-0001",
+                                "--title", "New fact", "--body", "body v2",
+                                "--source", "s", "--approve"])
+        self.assertEqual(rc, 0)
+        self.assertIn("KB-0002", out)
+        queries = Path(self.tmp.name) / "q.json"
+        queries.write_text(json.dumps({"k": 3, "queries": [
+            {"query": "new fact", "expect": ["KB-0002"]}]}), encoding="utf-8")
+        rc, out, _ = self._run(["-C", str(self.root), "eval", str(queries)])
+        self.assertEqual(rc, 0)
+        self.assertIn("1/1 queries passed", out)
+        backup = Path(self.tmp.name) / "v.tar.gz"
+        rc, _, _ = self._run(["-C", str(self.root), "backup", "--out", str(backup)])
+        self.assertEqual(rc, 0)
+        rc, out, _ = self._run(["verify", str(backup)])
+        self.assertEqual(rc, 0)
+        self.assertIn("verify: OK", out)
+
     def test_unknown_library_returns_2(self):
         rc, _, err = self._run(["-C", str(self.root), "add", "nope", "--title", "x", "--body", "y"])
         self.assertEqual(rc, 2)

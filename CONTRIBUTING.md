@@ -5,6 +5,10 @@ Thanks for considering a contribution.
 ## Ground rules
 
 - Keep the runtime dependency-free (Python standard library only).
+- **Sanitize before every GitHub upload**: remove real names, organizations, project codenames,
+  internal IPs/domains, phone numbers, emails, ID numbers, machine-specific absolute paths,
+  credentials and real business data. Replace examples with synthetic data. Run the secret scan
+  and inspect the diff before pushing; history is checked too.
 - Never commit credentials, personal data or machine-specific absolute paths.
 - Every behavior change needs a test. Governance checks must pass on a clean fixture and
   fail on a seeded violation.

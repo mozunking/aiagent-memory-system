@@ -1,0 +1,14 @@
+{
+  "k": 5,
+  "queries": [
+    {"query": "cache lockfile hash", "expect": ["KB-0002"]},
+    {"query": "stale dependency restored", "expect": ["EXP-0001"]},
+    {"query": "release checklist audit smoke", "expect": ["SKL-0001"]},
+    {"query": "docs site migration", "expect": ["PRJ-0001"]},
+    {"query": "concise status updates", "expect": ["MEM-0001"]},
+    {"query": "release reviewer rollback", "expect": ["PER-0001"]},
+    {"query": "Playwright browser smoke", "expect": ["PLG-0001"]},
+    {"query": "UTC timestamps incident", "expect": ["KB-0003"]},
+    {"query": "superseded cache key excludes lockfile", "expect": ["KB-0001"], "all": true}
+  ]
+}

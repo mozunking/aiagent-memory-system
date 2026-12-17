@@ -10,9 +10,10 @@ graph. No API key and no embedding model are required for v0.1.
 
 1. **Tokenize** the query and every entry:
    - Latin words and numbers: `[a-z0-9_]+`
-   - CJK runs: character bigrams (a single character is kept as a unigram)
-   Example: `部署预算` becomes `部署`, `署预`, `预算`; this allows partial phrase matches
-   without a dictionary or segmentation model.
+   - CJK runs: characters plus character bigrams
+   Example: `部署预算` becomes `部`, `署`, `预`, `算`, `部署`, `署预`, `预算`; unigrams
+   keep single-character queries working, bigrams keep multi-character matches precise,
+   and no dictionary or segmentation model is needed.
 2. **Weight fields** by repeating tokens: title x3, tags x2, id x1, body x1.
 3. **Score with BM25** (`k1 = 1.5`, `b = 0.75`) over the weighted token stream.
 4. **Nudge** active matches by freshness (`last_verified`, 365-day decay, floor 0.85) and
@@ -59,6 +60,25 @@ Scores are relative to the query and corpus; do not compare them across vaults.
 - The graph is one hop. Multi-hop path scoring (HippoRAG-style) is future work.
 - Search reads Markdown only; the optional JSONL export adapter is planned.
 - Hidden files and `INDEX.md`/`README.md` are not indexed; resident files are.
+
+## Evaluation harness
+
+Recall changes are regression-tested with a small JSON query set:
+
+```json
+{"k": 5, "queries": [{"query": "cache lockfile", "expect": ["KB-0002"]}]}
+```
+
+```console
+$ agentmem -C examples/vault eval eval/queries.json
+PASS rank=1 query='cache lockfile hash' expect=KB-0002 got=KB-0002,EXP-0001,SKL-0001
+...
+Eval: 9/9 queries passed · recall@5=1.000 · MRR=1.000 · PASS
+```
+
+A query passes only when every expected id is in the top-k results. Use `"all": true`
+on a query to include superseded/archived entries, and add the command to CI so a
+retrieval tweak cannot silently drop known answers.
 
 ## Hooking it into an agent
 

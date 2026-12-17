@@ -12,10 +12,11 @@ from typing import Any, Dict, List, Optional
 
 from . import __version__
 from .audit import AuditReport, audit as run_audit
+from .evaluation import evaluate, format_eval
 from .frontmatter import split_frontmatter
 from .graph import build_graph, to_dot, to_json, to_mermaid
 from .search import Hit, search as run_search
-from .vault import ApprovalRequired, Entry, Vault, VaultError
+from .vault import ApprovalRequired, Entry, Vault, VaultError, verify_backup
 
 
 def _split_list(value: Optional[str]) -> List[str]:
@@ -69,6 +70,28 @@ def cmd_add(args: argparse.Namespace) -> int:
         approve=args.approve, summary=args.summary,
     )
     print(f"added {entry.id} -> {entry.rel}")
+    return 0
+
+
+def cmd_supersede(args: argparse.Namespace) -> int:
+    vault = _vault(args)
+    body = args.body
+    if args.body_file:
+        body = Path(args.body_file).read_text(encoding="utf-8")
+    if not body:
+        raise VaultError("provide --body or --body-file")
+    old, new = vault.supersede(
+        args.old_id, args.title, body,
+        tags=_split_list(args.tags) or None,
+        source=args.source,
+        links=_split_list(args.links) or None,
+        confidence=args.confidence,
+        approve=args.approve,
+        valid_from=args.valid_from,
+        summary=args.summary,
+    )
+    print(f"superseded {old.id} -> {new.id} ({new.rel})")
+    print(f"{old.id}: status=superseded valid_to={old.meta.get('valid_to')} superseded_by={new.id}")
     return 0
 
 
@@ -179,6 +202,24 @@ def cmd_backup(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    vault = _vault(args)
+    result = evaluate(vault, args.queries, k_override=args.k)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(format_eval(result))
+    return 0 if result["ok"] else 1
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    info = verify_backup(args.backup)
+    print(f"verify: OK · {info['path']}")
+    print(f"sha256: {info['sha256']}")
+    print(f"files: {info['files']} · entries: {info['entries']}")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     vault = _vault(args)
     report = run_audit(vault)
@@ -240,6 +281,20 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--approve", action="store_true")
     s.set_defaults(func=cmd_promote)
 
+    s = sub.add_parser("supersede", help="create a replacement and mark the old entry superseded")
+    s.add_argument("old_id")
+    s.add_argument("--title", required=True)
+    s.add_argument("--body")
+    s.add_argument("--body-file")
+    s.add_argument("--tags", default="")
+    s.add_argument("--source", default="manual")
+    s.add_argument("--links", default="")
+    s.add_argument("--confidence", default=None)
+    s.add_argument("--valid-from", default=None)
+    s.add_argument("--summary", default=None)
+    s.add_argument("--approve", action="store_true")
+    s.set_defaults(func=cmd_supersede)
+
     s = sub.add_parser("search", help="hybrid recall")
     s.add_argument("query", nargs="+")
     s.add_argument("-k", type=int, default=8)
@@ -248,6 +303,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.add_argument("--explain", action="store_true")
     s.set_defaults(func=cmd_search)
+
+    s = sub.add_parser("eval", help="run a JSON recall evaluation set")
+    s.add_argument("queries")
+    s.add_argument("-k", type=int, default=None)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_eval)
 
     s = sub.add_parser("audit", help="mechanical governance checks")
     s.add_argument("--strict", action="store_true", help="warnings also fail the gate")
@@ -271,6 +332,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("backup", help="create a verifiable tar.gz backup")
     s.add_argument("--out", required=True)
     s.set_defaults(func=cmd_backup)
+
+    s = sub.add_parser("verify", help="verify a backup tar.gz and its sha256 sidecar")
+    s.add_argument("backup")
+    s.set_defaults(func=cmd_verify)
 
     s = sub.add_parser("doctor", help="quick vault health summary")
     s.set_defaults(func=cmd_doctor)

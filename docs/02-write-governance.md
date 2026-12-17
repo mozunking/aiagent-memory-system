@@ -70,6 +70,22 @@ entries; `search --all` can retrieve history. This is the bi-temporal pattern st
 Graphiti/Zep: what was true at a point in time remains queryable, and the current state
 never silently rewrites the past.
 
+## Supersede helper
+
+Replace a fact without touching its history:
+
+```bash
+agentmem -C my-vault supersede KB-0001 \
+  --title "Cache key includes lockfile hash" \
+  --body "Use hashFiles in the cache key." \
+  --source handbook:v2 --approve
+```
+
+It creates `KB-0002`, links it back to `KB-0001`, and rewrites the old entry with
+`status: superseded`, `valid_to: <new valid_from>` and `superseded_by: KB-0002` in one
+command. Approval rules still apply: superseding a knowledge or memory entry requires
+`--approve`, and a missing approval leaves the old entry untouched.
+
 ## Capture, triage, promote
 
 1. **Capture** (`agentmem capture --text ... --source ...`) writes a schema-light inbox

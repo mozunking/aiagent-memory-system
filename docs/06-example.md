@@ -60,3 +60,22 @@ added KB-0001 -> sediment/knowledge/KB-0001-deploy-freeze.md
 ```
 
 The approval is recorded in the ledger; the entry is indexed automatically.
+
+## Recall regression set
+
+```console
+$ agentmem -C examples/vault eval eval/queries.json
+PASS rank=1 query='cache lockfile hash' expect=KB-0002 got=KB-0002,EXP-0001,SKL-0001
+...
+Eval: 9/9 queries passed · recall@5=1.000 · MRR=1.000 · PASS
+```
+
+## Verify a backup
+
+```console
+$ agentmem -C my-memory backup --out /tmp/memory-backup.tar.gz
+$ agentmem verify /tmp/memory-backup.tar.gz
+verify: OK · /tmp/memory-backup.tar.gz
+sha256: ...
+files: 21 · entries: 2
+```

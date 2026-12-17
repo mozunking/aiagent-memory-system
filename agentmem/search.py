@@ -16,13 +16,16 @@ _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 
 def tokenize(text: str) -> List[str]:
-    """Latin words + CJK character bigrams (single CJK char kept as unigram)."""
+    """Latin words + CJK characters and bigrams.
+
+    Unigrams let a single-character query match; bigrams keep multi-character
+    CJK matches precise. Both sides of the index/query use the same tokenizer.
+    """
     text = (text or "").lower()
     tokens = _WORD_RE.findall(text)
     for run in _CJK_RE.findall(text):
-        if len(run) == 1:
-            tokens.append(run)
-        else:
+        tokens.extend(list(run))
+        if len(run) > 1:
             tokens.extend(run[i:i + 2] for i in range(len(run) - 1))
     return tokens
 

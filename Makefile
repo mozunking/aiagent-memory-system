@@ -6,6 +6,9 @@ test:
 audit:
 	PYTHONPATH=. python3 -m agentmem -C examples/vault audit --strict
 
+eval:
+	PYTHONPATH=. python3 -m agentmem -C examples/vault eval eval/queries.json
+
 links:
 	python3 scripts/check_links.py
 
@@ -18,4 +21,4 @@ smoke:
 lint:
 	python3 -m compileall -q agentmem scripts tests
 
-check: lint test audit links secrets smoke
+check: lint test audit eval links secrets smoke
