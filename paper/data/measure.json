@@ -1,0 +1,304 @@
+{
+ "纪律库": {
+  "items": {
+   "AGENTS.md": {
+    "files": 1,
+    "bytes": 42969,
+    "mb": 0.04
+   },
+   "ROUTING_INDEX.md": {
+    "files": 1,
+    "bytes": 52443,
+    "mb": 0.05
+   },
+   "变更记录.md": {
+    "files": 1,
+    "bytes": 202916,
+    "mb": 0.19
+   },
+   "工具/": {
+    "files": 96,
+    "bytes": 957058,
+    "mb": 0.91
+   },
+   "模板/": {
+    "files": 5,
+    "bytes": 49413,
+    "mb": 0.05
+   }
+  },
+  "total": {
+   "files": 104,
+   "bytes": 1304799,
+   "mb": 1.24
+  }
+ },
+ "知识库": {
+  "items": {
+   "专题库/": {
+    "files": 2745,
+    "bytes": 75904516,
+    "mb": 72.39
+   },
+   "个人/": {
+    "files": 224,
+    "bytes": 99454582,
+    "mb": 94.85
+   },
+   "顶层导航与事实卡": {
+    "files": 20,
+    "bytes": 163693,
+    "mb": 0.16
+   }
+  },
+  "total": {
+   "files": 2989,
+   "bytes": 175522791,
+   "mb": 167.39
+  },
+  "专题库/工作材料库-trae": {
+   "files": 2741,
+   "bytes": 75875877,
+   "mb": 72.36
+  },
+  "个人/天涯神贴": {
+   "files": 211,
+   "bytes": 99278031,
+   "mb": 94.68
+  },
+  "个人/九域": {
+   "files": 13,
+   "bytes": 176551,
+   "mb": 0.17
+  }
+ },
+ "经验库": {
+  "total": {
+   "files": 62,
+   "bytes": 794600,
+   "mb": 0.76
+  },
+  "专项md": 54,
+  "bak": 3,
+  "外置": {
+   "files": 5,
+   "bytes": 34321,
+   "mb": 0.03
+  }
+ },
+ "记忆库": {
+  "常驻目录": {
+   "files": 28,
+   "bytes": 85742412,
+   "mb": 81.77
+  },
+  "常驻文件数(去CSV备份)": 12,
+  "CSV备份份数": 16,
+  "CSV备份MB": 76.23,
+  "CSV现行MB": 5.49,
+  "项目日志": {
+   "files": 459,
+   "bytes": 2501649,
+   "mb": 2.39,
+   "projects": 327
+  },
+  "total": {
+   "files": 487,
+   "bytes": 88244061,
+   "mb": 84.16
+  }
+ },
+ "项目库": {
+  "total": {
+   "files": 198056,
+   "bytes": 23324921428,
+   "mb": 22244.38
+  },
+  "proj_dirs": 405,
+  "top5": [
+   {
+    "name": "2026-11-18-11-30-37",
+    "files": 40978,
+    "mb": 13865.9
+   },
+   {
+    "name": "2026-11-17-11-27-04",
+    "files": 195,
+    "mb": 2539.3
+   },
+   {
+    "name": "2026-10-26-17-37-06",
+    "files": 20413,
+    "mb": 1313.4
+   },
+   {
+    "name": "2026-10-20-07-37-10",
+    "files": 15268,
+    "mb": 1184.0
+   },
+   {
+    "name": "2026-10-21-07-03-18",
+    "files": 63981,
+    "mb": 738.6
+   }
+  ]
+ },
+ "专家库": {
+  "total": {
+   "files": 533,
+   "bytes": 28688281,
+   "mb": 27.36
+  },
+  "packages": [
+   {
+    "name": "agent-audit-squad",
+    "files": 30,
+    "mb": 0.27,
+    "agents": true
+   },
+   {
+    "name": "biancheng-xiaodui",
+    "files": 27,
+    "mb": 0.2,
+    "agents": true
+   },
+   {
+    "name": "cailiao-xiaodui",
+    "files": 18,
+    "mb": 0.16,
+    "agents": true
+   },
+   {
+    "name": "dsh-voice-manager",
+    "files": 13,
+    "mb": 0.05,
+    "agents": false
+   },
+   {
+    "name": "interview-coach-team",
+    "files": 25,
+    "mb": 0.18,
+    "agents": true
+   },
+   {
+    "name": "jiuyu-xiaodui",
+    "files": 35,
+    "mb": 0.25,
+    "agents": true
+   },
+   {
+    "name": "moxing-xiaodui",
+    "files": 17,
+    "mb": 0.11,
+    "agents": true
+   },
+   {
+    "name": "naobao-xiaodui",
+    "files": 23,
+    "mb": 0.13,
+    "agents": true
+   },
+   {
+    "name": "peipao-xiaodui",
+    "files": 279,
+    "mb": 25.47,
+    "agents": true
+   },
+   {
+    "name": "writing-squad",
+    "files": 31,
+    "mb": 0.24,
+    "agents": true
+   },
+   {
+    "name": "family-squad",
+    "files": 18,
+    "mb": 0.19,
+    "agents": true
+   },
+   {
+    "name": "yuanxing-xiaodui",
+    "files": 17,
+    "mb": 0.11,
+    "agents": true
+   }
+  ]
+ },
+ "技能库": {
+  "total": {
+   "files": 496,
+   "bytes": 42928559,
+   "mb": 40.94
+  },
+  "dirs": 46,
+  "symlink_dirs": [
+   "tabbit",
+   "create-magic-app"
+  ],
+  "anatomy": {
+   "files": 202,
+   "bytes": 40914390,
+   "mb": 39.02
+  },
+  "tabbit": {
+   "files": 63,
+   "bytes": 1115121,
+   "mb": 1.06
+  }
+ },
+ "插件库": {
+  "plugins全部": {
+   "files": 13563,
+   "bytes": 386799299,
+   "mb": 368.88
+  },
+  "cache": {
+   "files": 6547,
+   "bytes": 216030361,
+   "mb": 206.02
+  },
+  "marketplaces": {
+   "files": 7011,
+   "bytes": 170695592,
+   "mb": 162.79
+  },
+  "excluded_my_experts": {
+   "files": 545,
+   "bytes": 28706975,
+   "mb": 27.38
+  },
+  "total": {
+   "files": 13018,
+   "bytes": 358092324,
+   "mb": 341.5
+  },
+  "installed_count": 86,
+  "market_count": 9
+ },
+ "_total": {
+  "files": 215745,
+  "bytes": 24020496843,
+  "mb": 22907.73
+ },
+ "_layers": {
+  "规则层": {
+   "files": 104,
+   "bytes": 1304799,
+   "mb": 1.24
+  },
+  "沉淀层": {
+   "files": 201594,
+   "bytes": 23589482880,
+   "mb": 22496.68
+  },
+  "能力层": {
+   "files": 14047,
+   "bytes": 429709164,
+   "mb": 409.8
+  }
+ },
+ "_meta": {
+  "generated": "2026-12-18 16:10",
+  "root": "~/.workbuddy + ~/WorkBuddy"
+ }
+}
