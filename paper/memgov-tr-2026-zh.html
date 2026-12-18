@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>智能体的治理型记忆系统（中文版）</title>
+<style>
+  @page { size: A4; margin: 17mm 19mm 16mm 19mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "PingFang SC", serif;
+    font-size: 10pt; line-height: 1.62; color: #111; margin: 0;
+  }
+  .paper { max-width: 100%; }
+  header { border-bottom: 1.4px solid #1f3b73; padding-bottom: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 8.2pt; letter-spacing: 1.4px; color: #1f3b73; font-family: "PingFang SC", "Heiti SC", sans-serif; margin-bottom: 6px; }
+  h1 { font-size: 19pt; line-height: 1.3; margin: 0 0 6px; font-weight: 700; font-family: "PingFang SC", "Heiti SC", sans-serif; }
+  .subtitle { font-size: 10.4pt; color: #334155; margin: 0 0 10px; }
+  .authors { font-size: 10.5pt; margin-bottom: 2px; font-weight: 600; }
+  .affil { font-size: 8.8pt; color: #555; line-height: 1.5; }
+  .meta { display: flex; justify-content: space-between; font-size: 8.2pt; color: #64748b; margin-top: 6px; font-family: "PingFang SC", sans-serif; }
+  .abstract { background: #f6f8fc; border: 1px solid #d9e2f2; border-radius: 4px; padding: 9px 12px; margin: 0 0 12px; font-size: 9.4pt; line-height: 1.62; }
+  .abstract b.lbl { font-weight: 700; }
+  h2 { font-size: 13.5pt; margin: 16px 0 6px; color: #16306b; border-bottom: 1px solid #dbe3f0; padding-bottom: 3px; break-after: avoid; font-family: "PingFang SC", "Heiti SC", sans-serif; }
+  h3 { font-size: 11pt; margin: 11px 0 4px; color: #1f3b73; break-after: avoid; font-family: "PingFang SC", "Heiti SC", sans-serif; }
+  h4 { font-size: 10pt; margin: 9px 0 2px; break-after: avoid; font-family: "PingFang SC", "Heiti SC", sans-serif; }
+  p { margin: 0 0 6px; text-align: justify; }
+  ul, ol { margin: 2px 0 6px; padding-left: 20px; }
+  li { margin-bottom: 2.5px; text-align: justify; }
+  code, .mono { font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 8.5pt; background: #f2f4f8; padding: 0 2px; border-radius: 2px; }
+  .eq { font-style: italic; text-align: center; margin: 6px 0 8px; font-size: 10pt; }
+  .eq .tag { float: right; font-style: normal; color: #64748b; font-size: 8.6pt; }
+  figure { margin: 10px 0 12px; break-inside: avoid; text-align: center; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption, .cap { font-size: 8.5pt; color: #334155; text-align: left; line-height: 1.55; margin-top: 4px; }
+  figcaption b, .cap b { color: #111; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 4px 0 4px; break-inside: avoid; }
+  table.breakok { break-inside: auto; }
+  caption { caption-side: top; text-align: left; font-size: 8.5pt; color: #334155; line-height: 1.55; margin-bottom: 3px; }
+  caption b { color: #111; }
+  th { background: #eef2f9; color: #16306b; font-weight: 700; text-align: left; padding: 3.5px 5px; border-top: 1.2px solid #1f3b73; border-bottom: 0.8px solid #94a9cf; font-family: "PingFang SC", sans-serif; }
+  td { padding: 3px 5px; border-bottom: 0.5px solid #dbe3f0; vertical-align: top; }
+  tr:last-child td { border-bottom: 1.2px solid #1f3b73; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { font-size: 8.3pt; color: #64748b; }
+  .refs { font-size: 8.4pt; line-height: 1.5; }
+  .refs li { margin-bottom: 2.5px; }
+  .box { border: 1px solid #cfdbf0; border-left: 3px solid #1f3b73; background: #f8fafd; padding: 7px 10px; margin: 8px 0; font-size: 9.2pt; break-inside: avoid; }
+  .box h4 { margin-top: 0; }
+  .small { font-size: 8.7pt; }
+  .kw { font-size: 8.8pt; color: #475569; margin-top: 5px; }
+  .codeout { font-family: "SF Mono","Menlo","Consolas",monospace; font-size: 7.9pt; line-height: 1.55; background: #f7f9fc; border: 1px solid #dbe3f0; border-radius: 4px; padding: 8px 11px; white-space: pre-wrap; margin: 5px 0 8px; break-inside: avoid; }
+  .footer { margin-top: 14px; padding-top: 6px; border-top: 1px solid #dbe3f0; font-size: 7.8pt; color: #94a3b8; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+<div class="paper">
+
+<header>
+  <div class="kicker">技术报告 · 面向语言智能体的系统 · 2026 年 12 月</div>
+  <h1>智能体的治理型记忆系统：<br>文件原生的三层八库架构、双时态失效与可审计写回</h1>
+  <div class="subtitle">一个单用户、离线的记忆系统：记忆可检查、可版本化、可被证明地失效，并被持续审计。</div>
+  <div class="authors">刘雷 &nbsp;·&nbsp; 刘泽明</div>
+  <div class="affil">单工作站部署（macOS，<code>~/.workbuddy</code>），持续用于个人知识工作。<br>
+  本文全部产物、测量与基准定义均在本机，可按附录 B 的命令复现。</div>
+  <div class="meta"><span>预印本 · 未经同行评审</span><span>全部数字为本机实测（2026-12-17 / 2026-12-18）</span></div>
+</header>
+
+<div class="abstract">
+<b class="lbl">摘要</b>　语言模型智能体会在会话之间“失忆”：每次醒来都只面对一段有界的上下文，凡是没被重新提供的东西都会被忘掉。围绕这一点，已有大量工作为智能体构建记忆——分页记忆、抽取式向量记忆、时序知识图谱、文件化的智能体工作区。但这些系统主要以“记住了什么”来评判。对于一个长期在线、会操作个人知识乃至不可逆操作的单用户助手来说，还有一个问题至少同样重要：智能体究竟能<em>信任</em>什么？又由谁来证明，一条被记住的结论在被使用的那一刻确实有效？本文给出 <b>三层八库</b>：一种文件原生的记忆系统，分为<em>规则层</em>（纪律与路由索引）、<em>沉淀层</em>（知识、经验、项目、记忆四个库）与<em>能力层</em>（专家、技能、插件三个库）。它的定义性特征是<em>治理即一等机制</em>：有界的规则文件（145 行 / 43,000 字节）与逐件的常驻预算；带编号的分片索引（226 个分片）并对每个任务强制登记加载了哪些分片；任务收尾前必须写回；<em>双时态失效</em>——被推翻的结论从不删除；以及一套对抗式审计闭环（红队、产出审计、数值记分卡、44 条回归用例），它在真实运行中抓出了三起 P0 级“假绿”故障。在一个 30 题检索主集与一个 10 题留出集上，基线路由器的召回率（recall@3）分别为 88.9% 与 66.7%，一个小规模的查询扩展词典把两者都提升到 100%，且零弃答代价（编造率 0%）；而“无过时污染”检索率为 100% / 90%——差距正是一条已退役分片仍留在索引里参与竞争，这类失败被治理模型显式暴露而非掩盖。本文报告架构、字段级设计、评测、对自身系统审计所发现的故障分类，以及效度威胁。</div>
+<div class="kw"><b>关键词</b>：语言智能体记忆 · 记忆治理 · 双时态有效性 · 上下文工程 · 可审计性 · 文件原生系统</div>
+</div>
+
+<h2>1　引言</h2>
+<p>语言模型智能体运行在一个上下文窗口之内。窗口关闭时，凡是没被写下来的“所知”都消失了；下一次会话面对的是一个从未见过你的、能力很强的陌生人。实践与研究对此的回答是“记忆”：工作/归档分层[2]、带反思的情景记忆[3,4]、技能库[5,6]、联想式索引[7]、生产级的抽取—更新式记忆[8]、时序知识图谱[9]、以及文件化的智能体工作区[16,17,19]。这些系统共同追问的是：<em>应当记住什么、又应当如何取回？</em></p>
+<p>一旦智能体进入真实的、长期的、单用户场景，这个问题虽然必要却并不完整。还有三个问题决定这份记忆是否<em>可信</em>：</p>
+<ul>
+  <li><b>权威。</b>“记忆”中哪些部分是约束行为的规则？谁有权改动它们？在挤占任务本身之前，它们最多能有多长？多数系统把运行规则放在没有护栏的系统提示里：没有预算、没有责任人、没有变更记录。</li>
+  <li><b>时间中的真。</b>一条被记下来的事实，记录时为真，以后可能为假。多数系统的回答是覆盖或删除。覆盖抹去了“过去相信什么”的证据；但“在日期 <em>t</em> 我们相信什么？”恰是审计所需。</li>
+  <li><b>过程的证据。</b>凭什么知道智能体真的加载了它引用的规则，或真的写回了它学到的东西？智能体可以声称两件事都做了，实际都没做。验证必须外在于模型的自述。</li>
+</ul>
+<p>这不是假想。在我们自己的部署中，用对抗式审计（“红队”）检查系统的治理层，一天之内就发现了<b>三起 P0 故障</b>（见 §6.3）：一次日志归一化改动使校验器把<em>空</em>的证据集合判成“通过”；一次批量的来源补录<em>编造</em>了 8 条原日志中从未出现的分片映射；一条已经写进文档的“失效窗口”格式，没有任何脚本去读——我们称之为装饰性规则。它们都不是检索失败，而是治理失败，而且对召回率指标完全不可见。</p>
+<p><b>我们的做法。</b>本文给出一个面向单用户工作站的记忆系统：记忆完全由纯文本文件构成，组织为三层八库，运行过程被显式治理包裹：有界规则文件、带编号且强制登记的加载、有界的常驻上下文、作为任务完成前提的写回、双时态失效字段（与行级标记兼容）、可执行校验器，以及带数值记分卡和回归用例的对抗式审计闭环。设计不依赖向量数据库或托管服务。系统处于日常使用中，本文度量均取自此。</p>
+<p><b>贡献。</b></p>
+<ol>
+  <li><b>治理型记忆的参考架构与词汇。</b>我们把<em>规则层</em>（规范性、有预算、仅经所有者同意才改）与<em>沉淀层</em>（描述性记忆）、<em>能力层</em>（程序、角色包、外部件）分开，为每个库规定单一职责，并定义了可由脚本检查的不变量（§3–§4）。</li>
+  <li><b>一套文件原生机制。</b>带每任务加载登记的分片路由检索；规则文件的双闸预算；带外部触发器的写回清单；双时态失效窗口（<code>valid_from</code>、<code>valid_to</code>、<code>recorded_at</code>、<code>invalidated_at</code>、<code>superseded_by</code>），区分事实时间与记录时间，同时向后兼容行级标记（§4.4–§4.6）。</li>
+  <li><b>一套审计方法及其有效证据。</b>三类审计者协议（红队、产出审计、数值评分），一个九维评分细则加一个独立的 L1–L8 领先度记分卡，以及 44 条回归用例。从真实审计中我们提炼出六类召回指标看不见的治理故障模式（§6.3、表 4）。</li>
+  <li><b>带如实负面结果的实证基线。</b>两个检索切分（30 题主集＋10 题留出集，中文，含弃答与过时探测），查询扩展消融（88.9→100、66.7→100 的 recall@3，编造率 0%），以及当退役分片滞留在索引中时过时过滤的失败（100% / 90%）——如实报告，不隐藏（§6）。</li>
+</ol>
+
+<h2>2　相关工作</h2>
+
+<h3>2.1　认知架构与智能体文献中的记忆</h3>
+<p>CoALA[1] 把语言智能体的记忆分成工作记忆、情景记忆、语义记忆与程序记忆，至今仍是最清晰的分类法。我们的<em>沉淀层</em>接近它的情景/语义/程序三分：知识库承载语义事实，经验库承载程序性教训（连同失败），记忆库承载自传体状态，项目库承载任务绑定的产物。我们的布局有两点不同：其一，<em>规则层</em>根本不是记忆——它是智能体常驻的“法”，有预算与变更控制；其二，<em>能力层</em>把程序记忆变成可加载的程序（技能）、角色包（专家）与外部功能件（插件）。</p>
+<p>分层与分页是经典的机制家族：MemGPT/Letta[2] 把上下文窗口当内存、外部存储当磁盘并显式换页；Generative Agents[3] 维护带反思的只追加记忆流；Reflexion[4] 把失败教训用语言写回；Voyager[5] 生长一个经过验证的技能库；ExPeL[6] 从成功/失败轨迹中提取跨任务洞见。我们的经验库属于 ExPeL/Reflexion 一类，技能库沿用 Voyager 的“经验证的技能”思路。HippoRAG[7] 最接近我们的路由索引：一个指向内容所在位置的轻量索引，而不是把一切都嵌入。A-MEM[10] 把记忆笔记连成网络，取的是相反的权衡（自动结构 vs. 显式、人可审的索引）。综述[13] 对这一领域有详细梳理。</p>
+
+<h3>2.2　生产级记忆系统</h3>
+<p>Mem0[8] 在用户与智能体记忆上运行抽取—更新循环（增/改/删/不动），优化 token 效率与回答质量。Zep/Graphiti[9] 把记忆建模为带事实级有效区间（<code>valid_at</code>/<code>invalid_at</code> 与写入时间并行）的时序知识图谱，并报告了长对话上的强结果；它是我们双时态字段的直接灵感来源，只是从图上的边简化为文档头部的字段，好让每个字段都保持人类可读、可审阅。Letta[18] 引入带元数据的记忆块与在后台整理记忆的睡眠时间代理。Mem0 与 Zep 依赖写入路径上的大模型调用与服务（向量/图存储）；我们有意付出相反的代价：<em>写入路径上零大模型调用</em>、零服务、全部状态为文本，代价是手工（或清单驱动的）整理。</p>
+
+<h3>2.3　文件原生智能体、技能与上下文工程</h3>
+<p>Anthropic 的 Agent Skills[14] 采用渐进披露：技能的简短描述常驻上下文，命中后才读正文，再按需读附件。AGENTS.md[15] 已成为仓库级智能体指令的事实约定，上下文工程指引[19] 建议即时检索与结构化笔记而不是倾倒语料。OpenClaw[16] 让工作区本身就是记忆：<code>AGENTS.md</code>、<code>SOUL.md</code>、<code>USER.md</code>、<code>IDENTITY.md</code>、<code>MEMORY.md</code>、每日 <code>memory/YYYY-MM-DD.md</code> 以及 <code>skills/SKILL.md</code>，并在上下文压缩前自动“记忆刷写”。Hermes Agent[17] 把常驻记忆文件与 SQLite/FTS 历史、自学习的技能闭环配对。我们的常驻五件与每日日志约定与这一家族同构，属于趋同；我们所增加的是<em>围绕文件的纪律</em>：有所有者审批的预算、带每任务加载日志的分片编号、收尾清单，以及对抗式回归审计。表 5 给出定位对比。</p>
+
+<table class="breakok">
+  <caption><b>表 5.</b> 与代表性工作的定位对比。“治理”指对规则大小与变更、写回以及系统自身可验证性有显式、脚本可查的不变量。等级是依据各系统公开描述的阅读判断，不是基准对比。本地插件生态族的定位见 §2.4。</caption>
+  <thead><tr><th>方面</th><th>CoALA[1]</th><th>MemGPT / Letta[2,18]</th><th>Mem0[8]</th><th>Zep / Graphiti[9]</th><th>OpenClaw / Hermes[16,17]</th><th>三层八库（本文）</th></tr></thead>
+  <tbody>
+    <tr><td>主要形态</td><td>分类法</td><td>分页分层；记忆块</td><td>抽取事实＋向量</td><td>时序知识图谱</td><td>工作区文件＋工具</td><td>文件，三层八库</td></tr>
+    <tr><td>带预算的规则层</td><td>—</td><td>—</td><td>—</td><td>—</td><td>约定（AGENTS.md）</td><td>有：145 行 / 43 KB，双闸，所有者审批</td></tr>
+    <tr><td>写入路径</td><td>—</td><td>智能体工具调用</td><td>大模型抽取/更新</td><td>大模型图操作</td><td>自动刷写＋智能体</td><td>清单＋外部触发（不自动写）</td></tr>
+    <tr><td>时间有效性</td><td>—</td><td>—</td><td>更新/删除</td><td>双时态边</td><td>只追加日志</td><td>双时态字段＋行标记，永不删除</td></tr>
+    <tr><td>检索</td><td>—</td><td>换页</td><td>向量＋图</td><td>图/向量混合</td><td>BM25/向量混合</td><td>分片索引→二元组打分→FTS5 BM25→扩展词典</td></tr>
+    <tr><td>加载登记</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>每任务登记分片编号并校验</td></tr>
+    <tr><td>自我审计</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>红队／产出审计／九维＋L1–L8，44 条回归用例</td></tr>
+    <tr><td>部署</td><td>—</td><td>服务</td><td>服务</td><td>服务</td><td>网关</td><td>单用户本地、无常驻服务</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4　插件生态中的同期记忆实践</h3>
+<p>在与本文并行的时间里，一个由社区驱动的插件生态（以 DeepSeek Harness，下称 DSH，为代表）独立地收敛到与本系统相近的若干机制：本地、文件化、零嵌入调用。其中五个开源仓库可核查：项目级记忆把记忆与在办任务绑定[20]；分层记忆以“记住你说过的、忘掉无关的、聊再久也不多花钱”为卖点，把成本封顶当作首要约束，与本文 R3 有界上下文呼应[21]；记忆带插件用三段式结构（最近 24 小时的“保护带”作为每轮稳定前缀、按话题的 2-gram 召回、命中时的场景回放）实现无需检索工具调用的主动注入[22]；认知引擎给出最完整的一手设计——双时态记忆之上叠加四种检索口径（当前真值 strict、那时为真 historical、那时所信 belief、联想 associative）、条目级 helpful/harmful 计数与幂律衰减（报告半衰期 168 小时）、写入通道与内容来源分离（工具通道不得冒充“用户陈述”）、以及“先判冲突再判去重”（否定翻转的相似条目相似度可高达 0.92，先去重会误删）[23]；台账记忆则以“同一项目共用一份进度、开局即推”换取换对话/换模型近零交接成本，并用修订号校验避免并发写互吞、用压缩前“逐字胶囊”保住原话[24]。</p>
+<p>这一家族的意义是双向的。一方面，多个互不协调的社区实现独立到达“分层＋双时态＋预算＋本地零依赖”，是对本系统设计取向的<em>趋同性佐证</em>——这些不是本文的独占贡献。另一方面，通读其公开描述可见一个一致的空缺：这些插件几乎都不做<em>可执行的自我治理</em>——没有把每次检索分片登记到具体任务、没有对系统自身的对抗式回归审计、没有需所有者审批的规则预算闸。而这恰是第 4–6 节所述三层八库的区分性主张。第 7 节据此列出从该生态借鉴、并已排入路线的具体机制。</p>
+
+<h2>3　需求、原则与形式化</h2>
+
+<h3>3.1　需求</h3>
+<p>我们从“会操作个人与机构材料、会执行不可逆操作的单用户长期助手”出发，导出六条需求。</p>
+<ul>
+  <li><b>R1 可溯源。</b>每条被回忆的内容都必须能定位到文件位置；每次加载都必须记到具体任务上。</li>
+  <li><b>R2 时间有效性。</b>系统必须同时回答“我们<em>现在</em>相信什么”与“在日期 <em>t</em> 我们相信什么”，且不销毁先前内容。</li>
+  <li><b>R3 有界上下文。</b>规则与常驻身份必须有硬性且被执行的体积预算；记忆按需检索，不得倾倒。</li>
+  <li><b>R4 规则治理。</b>修改规范性规则须经所有者确认并记入变更日志；规则层不得悄悄膨胀。</li>
+  <li><b>R5 可靠的写回。</b>只有教训、事实、日志与闭合记录都写下了，任务才算完成；检查必须外在于模型自述。</li>
+  <li><b>R6 可审计与可回滚。</b>系统自身的健康由脚本判定而非叙述；任何变更都可回退。</li>
+</ul>
+
+<h3>3.2　设计原则</h3>
+<ol>
+  <li><b>记忆即文件。</b>真源是人类可读的文本，命名稳定——可 diff、可 grep、可搬移，不依赖服务。</li>
+  <li><b>靠路由取回，而不是倾倒。</b>编号索引告诉智能体去哪里看；内容按需加载，所选分片要申报。</li>
+  <li><b>规则是被治理的，不是被记忆的。</b>常驻规则与记忆分离、有预算、改动需同意。</li>
+  <li><b>使之失效，永不删除。</b>被取代的结论保留原文；有效窗口记录它何时不再为真、被什么替代。</li>
+  <li><b>写回是完成的一部分。</b>任务循环以写回清单收束；忘了落盘就是失败状态。</li>
+  <li><b>用对手来审计。</b>最有效的测试，是那些设计来让系统对自己撒谎的测试。</li>
+</ol>
+
+<h3>3.3　形式化视角</h3>
+<p>令记忆为一个五元组 <span style="font-style:italic">M = (R, D, C, I, G)</span>：规则集 <em>R</em>、按库划分的文档语料 <em>D</em>、能力集 <em>C</em>、路由索引 <em>I</em>、治理约束 <em>G</em>。索引把编号分片 <em>s<sub>k</sub></em> 映射到位置：<em>I</em>: k →（路径、类型、适用事项、关键词、最后命中）。查询 <em>q</em> 在日期 <em>t</em> 返回一个排序列表 <em>R(q,t) = ⟨s<sub>1</sub>,…,s<sub>m</sub>⟩</em>；一个任务的加载集合 <em>L</em> 是其日志中申报的分片编号集合。</p>
+<p>每份双时态文档 <em>d</em> 带有 <em>vf</em>（valid_from）、<em>vt</em>（valid_to）、<em>ra</em>（recorded_at）、<em>ia</em>（invalidated_at）、<em>sb</em>（superseded_by）。它在日期 <em>t</em> 的状态为：</p>
+<div class="eq">状态(d,t) = 失效 若 ia ≤ t；过期 若 vt &lt; t；未生效 若 vf &gt; t；未记录 若 ra &gt; t；否则 有效。<span class="tag">(1)</span></div>
+<p>治理 <em>G</em> 是一组机器可检的谓词，其中包括：|R| ≤ 145 行 ∧ 字节(R) ≤ 43,000；常驻文件 <em>i</em> ≤（行<sub>i</sub>，字节<sub>i</sub>）；磁盘上的每个分片都出现在 <em>I</em> 中或被显式排除（隐私）；每个任务都申报 <em>L</em> 且编号出自 <em>I</em>；以及携带双时态字段的文档满足 §4.5 的模式。第 5 节描述执行 <em>G</em> 的脚本。</p>
+
+<h2>4　架构：三层八库</h2>
+
+<figure>
+<svg viewBox="0 0 760 306" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Heiti SC, sans-serif">
+  <!-- Layer 1 -->
+  <rect x="8" y="6" width="744" height="78" rx="7" fill="#eef3fb" stroke="#1f3b73" stroke-width="1.3"/>
+  <text x="20" y="25" font-size="12.5" font-weight="700" fill="#16306b">第一层 · 规则层 —— 规范性、有预算、改动须所有者批准（不是记忆）</text>
+  <rect x="20" y="34" width="222" height="42" rx="5" fill="#fff" stroke="#8fa8d4"/>
+  <text x="28" y="50" font-size="10.6" font-weight="700" fill="#111">纪律库</text>
+  <text x="28" y="65" font-size="9.2" fill="#475569">AGENTS.md 144/145 行 · 42,969/43,000 B</text>
+  <rect x="252" y="34" width="238" height="42" rx="5" fill="#fff" stroke="#8fa8d4"/>
+  <text x="260" y="50" font-size="10.6" font-weight="700" fill="#111">路由索引（I）</text>
+  <text x="260" y="65" font-size="9.2" fill="#475569">226 个编号分片 · 6 类 · 加载登记</text>
+  <rect x="500" y="34" width="236" height="42" rx="5" fill="#fff" stroke="#8fa8d4"/>
+  <text x="508" y="50" font-size="10.6" font-weight="700" fill="#111">工具与模板</text>
+  <text x="508" y="65" font-size="9.2" fill="#475569">64 个脚本 · 校验、审计、体检</text>
+  <!-- Layer 2 -->
+  <rect x="8" y="94" width="744" height="100" rx="7" fill="#eff7f2" stroke="#1b6b4a" stroke-width="1.3"/>
+  <text x="20" y="113" font-size="12.5" font-weight="700" fill="#14532d">第二层 · 沉淀层 —— 描述性记忆，按需检索，永不删除</text>
+  <rect x="20" y="122" width="170" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="28" y="138" font-size="10.6" font-weight="700" fill="#111">知识库</text>
+  <text x="28" y="153" font-size="9.2" fill="#475569">语义事实 · 2,987 个文件</text>
+  <text x="28" y="167" font-size="9.2" fill="#475569">167.39 MB · 导航索引</text>
+  <rect x="200" y="122" width="170" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="208" y="138" font-size="10.6" font-weight="700" fill="#111">经验库</text>
+  <text x="208" y="153" font-size="9.2" fill="#475569">程序性教训 · 62 个文件</text>
+  <text x="208" y="167" font-size="9.2" fill="#475569">0.76 MB · 行数预算</text>
+  <rect x="380" y="122" width="170" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="388" y="138" font-size="10.6" font-weight="700" fill="#111">项目库</text>
+  <text x="388" y="153" font-size="9.2" fill="#475569">产物 · 196,790 个文件</text>
+  <text x="388" y="167" font-size="9.2" fill="#475569">22,187.42 MB · 28 个项目</text>
+  <rect x="560" y="122" width="176" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="568" y="138" font-size="10.6" font-weight="700" fill="#111">记忆库</text>
+  <text x="568" y="153" font-size="9.2" fill="#475569">自传体 · 478 个文件</text>
+  <text x="568" y="167" font-size="9.2" fill="#475569">84.14 MB · 常驻五件＋日志</text>
+  <!-- Layer 3 -->
+  <rect x="8" y="200" width="744" height="78" rx="7" fill="#fbf4e8" stroke="#a05a12" stroke-width="1.3"/>
+  <text x="20" y="219" font-size="12.5" font-weight="700" fill="#7c3d0a">第三层 · 能力层 —— 程序、角色与外部件（用时才加载）</text>
+  <rect x="20" y="228" width="238" height="42" rx="5" fill="#fff" stroke="#d0aa7a"/>
+  <text x="28" y="244" font-size="10.6" font-weight="700" fill="#111">专家库 —— 角色包</text>
+  <text x="28" y="259" font-size="9.2" fill="#475569">12 包 · 497 个文件 · 58 张角色卡</text>
+  <rect x="268" y="228" width="238" height="42" rx="5" fill="#fff" stroke="#d0aa7a"/>
+  <text x="276" y="244" font-size="10.6" font-weight="700" fill="#111">技能库 —— 技能说明（SKILL.md）</text>
+  <text x="276" y="259" font-size="9.2" fill="#475569">46 个在用 · 469 个文件 · 触发线索体检</text>
+  <rect x="516" y="228" width="220" height="42" rx="5" fill="#fff" stroke="#d0aa7a"/>
+  <text x="524" y="244" font-size="10.6" font-weight="700" fill="#111">插件库 —— 连接器／命令行</text>
+  <text x="524" y="259" font-size="9.2" fill="#475569">86 个插件 · 12,424 个文件 · 314.65 MB</text>
+  <text x="20" y="298" font-size="9.2" fill="#475569">合计（2026-12-17）：213,800 个文件 · 22,804.31 MB —— 规则层仅占 0.005%：记忆是检索出来的，规则是被读的。</text>
+</svg>
+<figcaption><b>图 1.</b> 三层八库架构。第一层存放规范性、有预算的规则与路由索引；第二层存放描述性记忆（4 个库）；第三层存放按需加载的能力（3 个库）。库名后的计数与体量为表 1 的实测值；规则层比它所治理的语料小三个数量级——路由的意义就在于永远不整体加载语料。</figcaption>
+</figure>
+
+<h3>4.1　第一层——规则（纪律、路由、工具）</h3>
+<p>规则文件（<code>AGENTS.md</code>）刻意很小：144 行、42,969 字节，硬预算为 145 行与 43,000 字节。它编码十条编号铁律（R-IRON-1…10）、一张从任务类型指向经验文件或技能的路由表，以及仓库地图。两道闸门保护它：行数闸与字节闸；同时保留一份逐字节相同的副本供另一工具使用，任何改动都必须经所有者确认并追加到变更日志。我们把它当作<em>法</em>而不是记忆：它不是被回忆的，是被遵守的；不是被摘要的，是被校验的。其头部元数据包含 <code>lineBudget</code>、<code>byteBudget</code>、<code>owner</code>、<code>lastReviewed</code>。</p>
+<p>路由索引是智能体在不知道该去哪里找时唯一被允许查阅的目录。它有 226 行、六个前缀——通用规则（GEN，14）、经验（EXP，55）、技能（SKL，62）、知识（KB，26）、项目台账（PRJ，25）、回归用例（REG，44）——每行包含路径、类型、适用事项、关键词与最后命中日期。机械对拍器检查磁盘上的每个分片都已登记（或作为隐私被显式排除），且每条登记路径都能打开：实测未登记 0 片、失效路径 0 条，同时有 1,386 份私人/专题文档被排除并计数打印。</p>
+
+<h3>4.2　常驻层（每会话自动注入）及其预算</h3>
+<p>五个小文件会在每个会话自动注入：常驻规则摘要、用户画像、助手身份、人格与价值文件、状态文件。为防止上下文悄悄膨胀——这是文件原生助手的真实风险——每个文件都有自己的行数与字节上限以及一句用途说明，复核脚本逐件检查（表 2）。<code>MEMORY.md</code> 还承担指向 <code>AGENTS.md</code> 的宪法性句子：这是整个设计中最脆弱的单点，因为一旦这个指路消失，规则就不可达；它也正因此被同一套复核覆盖。</p>
+
+<table>
+  <caption><b>表 2.</b> 常驻上下文：五件自动注入文件，实测用量与执行上限。与只给一个“记忆”块设限的系统不同，这里每件常驻文件都同时受行数与字节封顶；逐件清单是唯一真源（由复核脚本第 2 段检查）。</caption>
+  <thead><tr><th>常驻文件</th><th>用途</th><th class="r">行数（已用 / 上限）</th><th class="r">字节（已用 / 上限）</th></tr></thead>
+  <tbody>
+    <tr><td><code>MEMORY.md</code></td><td>唯一始终注入的规则摘要：铁律＋路由＋指针</td><td class="r">48 / 48</td><td class="r">9,165 / 9,500</td></tr>
+    <tr><td><code>USER.md</code></td><td>用户是谁：角色、约束、偏好、兴趣</td><td class="r">57 / 60</td><td class="r">3,775 / 4,200</td></tr>
+    <tr><td><code>IDENTITY.md</code></td><td>助手是谁：名字、立场、工作模式、记忆指针</td><td class="r">12 / 16</td><td class="r">1,169 / 1,400</td></tr>
+    <tr><td><code>SOUL.md</code></td><td>价值观、边界、语气</td><td class="r">40 / 44</td><td class="r">1,933 / 2,200</td></tr>
+    <tr><td><code>workspace-state.json</code></td><td>机器可读的会话状态元数据</td><td class="r">7 / 12</td><td class="r">190 / 600</td></tr>
+  </tbody>
+</table>
+
+<h3>4.3　第二、三层——沉淀与能力</h3>
+<p>第二层有四个库，生命周期与访问方式各不相同。<em>知识库</em>存放事实与定义，由一份人工维护的导航文件与一份 21,080 行的机器可读清单索引。<em>经验库</em>存放从失败与决策中得到的教训，一个主题一个文件，每个文件声明行数预算。<em>项目库</em>存放工作会话产出的产物以及一份 29 行（28 个在册项目＋1 条已退役）的台账，登记源路径、域名与状态，于是“我们做的东西在哪里”无需搜索文件系统即可回答。<em>记忆库</em>存放常驻五件以及每个会话按天追加的日志（每会话每天一个文件）。</p>
+<p>第三层封装可复用的“怎么做”：12 个专家包（角色卡＋作业手册）、46 个在用技能（<code>SKILL.md</code> 带触发线索，并由体检拦截“说明里没写何时用”的技能）、86 个已安装插件（连接器、命令行、插件包，登记各自做什么以及如何恢复）。能力不常驻上下文窗口；常驻的只是名称与一句描述，命中后才加载正文（即[14] 的渐进披露模式）。</p>
+
+<figure>
+<svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Heiti SC, sans-serif">
+  <defs>
+    <marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1f3b73"/></marker>
+    <marker id="ar2r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b91c1c"/></marker>
+  </defs>
+  <g>
+    <rect x="6" y="10" width="132" height="80" rx="6" fill="#eef3fb" stroke="#1f3b73"/>
+    <text x="14" y="28" font-size="10.8" font-weight="700" fill="#16306b">1 · 醒来</text>
+    <text x="14" y="44" font-size="9.2" fill="#334155">注入常驻五件</text>
+    <text x="14" y="58" font-size="9.2" fill="#334155">＋规则摘要指针</text>
+    <text x="14" y="72" font-size="9.2" fill="#334155">（有界：表 2）</text>
+
+    <rect x="150" y="10" width="132" height="80" rx="6" fill="#eef3fb" stroke="#1f3b73"/>
+    <text x="158" y="28" font-size="10.8" font-weight="700" fill="#16306b">2 · 路由</text>
+    <text x="158" y="44" font-size="9.2" fill="#334155">读索引行；</text>
+    <text x="158" y="58" font-size="9.2" fill="#334155">申报所用分片号</text>
+    <text x="158" y="72" font-size="9.2" fill="#334155">→ 写 [ROUTE] 日志</text>
+
+    <rect x="294" y="10" width="132" height="80" rx="6" fill="#eff7f2" stroke="#1b6b4a"/>
+    <text x="302" y="28" font-size="10.8" font-weight="700" fill="#14532d">3 · 取回</text>
+    <text x="302" y="44" font-size="9.2" fill="#334155">只加载已申报分片；</text>
+    <text x="302" y="58" font-size="9.2" fill="#334155">二元组打分／</text>
+    <text x="302" y="72" font-size="9.2" fill="#334155">全文索引／扩展词典</text>
+
+    <rect x="438" y="10" width="132" height="80" rx="6" fill="#eff7f2" stroke="#1b6b4a"/>
+    <text x="446" y="28" font-size="10.8" font-weight="700" fill="#14532d">4 · 执行＋验证</text>
+    <text x="446" y="44" font-size="9.2" fill="#334155">做任务；过闸门；</text>
+    <text x="446" y="58" font-size="9.2" fill="#334155">永不轻信自述</text>
+    <text x="446" y="72" font-size="9.2" fill="#334155"></text>
+
+    <rect x="582" y="10" width="172" height="80" rx="6" fill="#fbf4e8" stroke="#a05a12"/>
+    <text x="590" y="28" font-size="10.8" font-weight="700" fill="#7c3d0a">5 · 写回</text>
+    <text x="590" y="44" font-size="9.2" fill="#334155">四类落点：事实／教训／</text>
+    <text x="590" y="58" font-size="9.2" fill="#334155">工具／日志 → [ROUTE-END]；</text>
+    <text x="590" y="72" font-size="9.2" fill="#334155">当日日志须在盘</text>
+  </g>
+  <line x1="138" y1="50" x2="148" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <line x1="282" y1="50" x2="292" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <line x1="426" y1="50" x2="436" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <line x1="570" y1="50" x2="580" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <rect x="6" y="108" width="748" height="84" rx="6" fill="#fdf2f2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="18" y="127" font-size="10.6" font-weight="700" fill="#7f1d1d">6 · 审计（外在于模型）：加载申报对照 226 条分片索引校验（343 个任务）· 44 条回归用例 ·</text>
+  <text x="18" y="142" font-size="10" font-weight="700" fill="#7f1d1d">红队／产出审计／九维评分＋L1–L8 记分卡 · 63 次版本快照</text>
+  <text x="18" y="160" font-size="9" fill="#475569">被抓到的故障必须转成编号动作（ACT）与新的回归用例（REG）：一次假绿要变成永久的测试。</text>
+  <text x="18" y="176" font-size="9" fill="#475569">没有脚本读取的规则被标为装饰性——要么补上读者，要么删掉。判据必须在变异下真的变红。</text>
+  <line x1="704" y1="108" x2="704" y2="94" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#ar2r)"/>
+  <line x1="72" y1="90" x2="72" y2="106" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#ar2r)"/>
+  <text x="82" y="102" font-size="8.6" fill="#7f1d1d">故障回流成规则与测试</text>
+  <text x="8" y="212" font-size="9.2" fill="#475569">完成条件是外在的：只有每个 [ROUTE] 都有 [ROUTE-END]、且当日会话日志存在，任务才算收尾。</text>
+  <text x="8" y="228" font-size="9.2" fill="#475569">写回清单：事实 → 知识库＋索引新行；教训 → 经验文件；做法／工具 → 技能或工具目录；状态 → 日志。</text>
+  <text x="8" y="244" font-size="9.2" fill="#475569">不自动写入：写回清单脚本只列出缺项并以退出码 1 提示；仍由人或责任智能体落盘。</text>
+  <text x="8" y="268" font-size="8.8" fill="#94a3b8">来源：写回清单.py · 复核.sh · 评测集/route-log.md · 实测 2026-12-18。</text>
+</svg>
+<figcaption><b>图 2.</b> 任务记忆生命周期及其外部审计闭环。第 1–5 步是普通智能体都会做的；第 6 步是治理增量：加载申报对照索引校验，写回状态从磁盘检查，每一个被抓到的故障都变成一条回归用例。</figcaption>
+</figure>
+
+<h3>4.4　作为完成条件的写回</h3>
+<p>每个任务执行固定的收尾清单：（i）在 <code>.workbuddy/memory/YYYY-MM-DD.md</code> 写当日日志；（ii）新知识的四路归位——事实进知识库（并新增索引行）、教训进相应经验文件（并受其预算约束）、做法或工具进技能库或工具目录、状态进日志；（iii）写一条 <code>[ROUTE-END]</code> 记录，写明最终分片编号；（iv）若改动了规范性文本，需所有者确认并记变更日志。为抓获遗漏，外部触发器（<code>写回清单.py</code>）读取路由日志与文件系统，报出任何未闭合任务或缺失的当日日志并返回退出码 1；它刻意不写任何东西。这呼应了文件原生智能体的“记忆刷写”思路[16]，但把写入保留为一条有意为之的动作，而不是自动摘要——这一权衡在 §7 为我们辩护。</p>
+
+<h3>4.5　双时态失效：两个时钟，不做删除</h3>
+<p>当一条信念被证伪时，原文保留。两套机制并存：被反驳段落顶部的一行行级标记（<code>⛔ 失效：YYYY-MM-DD → 见 &lt;目标&gt;</code>）供人阅读，以及供机器读取的可选头部字段：<code>valid_from / valid_to</code>（事实在世界上为真的时间——事实时间）与 <code>recorded_at / invalidated_at</code>（存储记录它的时间与判定其死亡的时间——记录时间），外加 <code>superseded_by</code> 与既有的 <code>supersedes</code>。状态函数即式(1)。“字段优先、行标记兼容”是运行规则：带字段的文档按字段判定；只有行标记的文档在段落层面仍然有效；同时具备两者的文档必须一致（检查器比对 <code>superseded_by</code> 与标记目标，不一致即失败）。</p>
+
+<figure>
+<svg viewBox="0 0 760 188" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Heiti SC, sans-serif">
+  <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#16306b"/></marker></defs>
+  <text x="10" y="18" font-size="11.6" font-weight="700" fill="#16306b">事实时间（在世界上有效的时间）</text>
+  <line x1="190" y1="34" x2="744" y2="34" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="285" y="20" width="320" height="20" rx="4" fill="#c7d6f8" stroke="#1f3b73"/>
+  <text x="296" y="34" font-size="10" fill="#16306b">valid_from 2026-10-26 ─────── valid_to 2026-12-17</text>
+  <text x="10" y="76" font-size="11.6" font-weight="700" fill="#16306b">记录时间（系统何时知道，及何时不再认）</text>
+  <line x1="190" y1="96" x2="744" y2="96" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="285" y="82" width="452" height="20" rx="4" fill="#e6efe8" stroke="#1b6b4a"/>
+  <text x="296" y="96" font-size="10" fill="#14532d">recorded_at 2026-10-26 ─────────────── invalidated_at 2026-12-17</text>
+  <line x1="606" y1="102" x2="606" y2="120" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <text x="392" y="118" font-size="9.6" fill="#7f1d1d">superseded_by → 新条目（仍保留在盘）</text>
+  <circle cx="380" cy="34" r="3.4" fill="#1f3b73"/><text x="232" y="62" font-size="9.6" fill="#334155">查询日 2026-11-15：有效</text>
+  <circle cx="560" cy="34" r="3.4" fill="#1f3b73"/><text x="462" y="62" font-size="9.6" fill="#334155">查询日 2026-12-10：有效</text>
+  <circle cx="700" cy="34" r="3.6" fill="#b91c1c"/><text x="632" y="16" font-size="9.6" fill="#7f1d1d">查询日 2026-12-18：失效</text>
+  <text x="10" y="146" font-size="9.8" fill="#475569">规则：填了 invalidated_at 就必须给出在盘的 superseded_by（不允许悬空失效）；valid_from ≤ valid_to；禁止删除——</text>
+  <text x="10" y="161" font-size="9.8" fill="#475569">“在日期 t 我们相信什么？”永远可答，且字段条目必须与其 ⛔ 行标记一致。</text>
+  <text x="10" y="181" font-size="8.8" fill="#94a3b8">灵感来源：Zep/Graphiti[9] 的双时态事实边；这里落为文档字段＋一行人类可读的标记。</text>
+</svg>
+<figcaption><b>图 3.</b> 双时态失效。有效时间与记录时间是两个独立坐标轴；带 <code>--asof</code> 的查询返回该日期状态为“有效”的条目。被取代的条目从不删除：在 2026-12-18 的探测中，已到期的试点条目（valid_to 2027-12-17）退出“现行有效”列表，但仍可在 <code>--all</code> 中取到。</figcaption>
+</figure>
+
+<h3>4.6　检索栈</h3>
+<p>检索分为四级，每一级都刻意简单且离线：（1）<em>索引路由</em>——智能体阅读索引行（适用事项＋关键词），申报所择编号；（2）<em>特征打分</em>——查询被切成汉字二元组与 ASCII 词，对某行关键词字段（权重 2）与适用事项字段（权重 1）匹配，返回前 3 名；（3）<em>查询扩展</em>——可选词典把口语说法（如“怎么证明脚本会变红”→ 变异／假绿／反证）映射到检索词，不改索引；（4）<em>全文索引</em>——全部 226 行另外可建成一份本地 SQLite FTS5 索引（二元组分词，BM25 排序），一条命令重建、可校验行数一致。不使用嵌入模型或向量库：对 226 个分片的语料，词法结构足够用、完全可检查、且零成本。</p>
+
+<h2>5　实现与治理工具链</h2>
+<p>系统运行在一台 macOS 工作站上，只依赖标准工具：Python 3 标准库、Bash、SQLite（FTS5）与 Git。不需要常驻服务、数据库服务器或外部记忆接口；整份记忆就是一棵目录树加两个 Git 仓库（实测 63 次快照）。表 1 列出存了什么；64 个可执行脚本实现运行与治理。</p>
+
+<table>
+  <caption><b>表 1.</b> 八个库的存储实测（2026-12-17；1 MB = 1,048,576 字节）。语料由项目产物主导（占字节 97.3%）；治理行为的规则层不足 1.2 MB。</caption>
+  <thead><tr><th>层</th><th>库</th><th>内容</th><th class="r">文件数</th><th class="r">体量（MB）</th><th class="r">字节占比</th></tr></thead>
+  <tbody>
+    <tr><td>规则</td><td>纪律库</td><td>AGENTS.md、路由索引、变更记录、工具脚本、模板</td><td class="r">93</td><td class="r">1.16</td><td class="r">0.01%</td></tr>
+    <tr><td rowspan="4">沉淀</td><td>知识库</td><td>事实、定义、清单</td><td class="r">2,987</td><td class="r">167.39</td><td class="r">0.73%</td></tr>
+    <tr><td>经验库</td><td>按主题的教训与作业手册</td><td class="r">62</td><td class="r">0.76</td><td class="r">0.003%</td></tr>
+    <tr><td>项目库</td><td>产物、已发布站点、台账</td><td class="r">196,790</td><td class="r">22,187.42</td><td class="r">97.29%</td></tr>
+    <tr><td>记忆库</td><td>常驻五件＋每会话每日日志</td><td class="r">478</td><td class="r">84.14</td><td class="r">0.37%</td></tr>
+    <tr><td rowspan="3">能力</td><td>专家库</td><td>角色包、作业手册</td><td class="r">497</td><td class="r">8.00</td><td class="r">0.04%</td></tr>
+    <tr><td>技能库</td><td>SKILL.md 流程与脚本</td><td class="r">469</td><td class="r">40.80</td><td class="r">0.18%</td></tr>
+    <tr><td>插件库</td><td>连接器／命令行／已装插件包</td><td class="r">12,424</td><td class="r">314.65</td><td class="r">1.38%</td></tr>
+    <tr><td colspan="3"><b>合计</b>（分层小计：规则 1.16 · 沉淀 22,439.70 · 能力 363.45 MB）</td><td class="r"><b>213,800</b></td><td class="r"><b>22,804.31</b></td><td class="r"><b>100%</b></td></tr>
+  </tbody>
+</table>
+
+<h3>5.1　治理工具链</h3>
+<p>十个小工具（外加 16 段的 <code>复核.sh</code>）把 §3.3 的不变量变成可执行检查；全部支持带正反夹具的 <code>--selftest</code>，除快照外均为只读：</p>
+<ul>
+  <li><b>分片索引对拍器</b>——磁盘与索引对账（未登记分片、失效路径）、排除计数、关键词规则。</li>
+  <li><b>加载日志校验器</b>——解析 <code>[ROUTE]</code>／<code>[ROUTE-END]</code>，对照索引校验编号，拒绝未知编号、重复任务号、空生效集合（严格模式）、缺少 <code>considered_rejected</code> 字段；可选“申报 vs 实际加载”校验。</li>
+  <li><b>失效窗口检查器</b>——⛔ 标记、双时态字段、<code>--asof</code> 状态、字段与标记对拍。</li>
+  <li><b>回归运行器</b>——44 条验收用例（REG-001…REG-044）；其中 20 条可机判用例在每次规则改动时冒烟运行，其余按月抽样。</li>
+  <li><b>证据与漂移工具</b>——命中衰减候选（只列不删）、技能触发线索体检、30 题基准运行器、全文索引建/校验、条目模式检查、月度“睡眠整理”提案（重复、久未命中、失效未标注、失效目标缺失——只提案不写盘）、写回清单，以及十行一屏体检（<code>复核.sh</code>、七库、索引对拍、衰减、触发、失效、留痕、快照、全文索引、基准）。</li>
+  <li><b>版本与回滚</b>——两个 Git 仓库按白名单路径在每次升级时快照；回滚命令有文档且经测试；私人语料不进索引、不入库。</li>
+</ul>
+
+<h3>5.2　成本与隐私边界</h3>
+<p>整轮复核只需数秒（全部工具都是本地文本处理）；最重的操作是基准与全文索引重建，在 226 行上也各不到一秒。隐私由结构保障：个人笔记与专题语料按路径前缀排除出索引，每次运行都打印排除数（实测 1,386 份文档）；任何内容离开本机前必须通过发布前三闸（打包 → 查敏 → 跑通）。</p>
+
+<h2>6　评测</h2>
+<p>我们提出四个问题。<b>RQ1：</b>基于索引的检索器在真实中文问句上能多好地找回正确分片，并在答案不在记忆中时弃答？<b>RQ2：</b>一个轻量查询扩展词典是否有效，能否泛化到未见问题？<b>RQ3：</b>治理层能否真的抓到检索指标看不见的故障？<b>RQ4：</b>系统在运行中是什么样子？</p>
+
+<h3>6.1　基准设计</h3>
+<p>我们构建了 30 题主集；在其冻结后才写出 10 题留出集，题目均取自本系统各库。每题有一个或多个期望分片编号（前 3 命中任一即算对），或是<em>弃答题</em>——答案刻意不在记忆中。自动计算三项指标：<b>recall@3</b>（可答题命中率）；<b>无过时空污率</b>＝前 3 名不含已退役分片（<code>skills-archive</code> 条目仍登记但标为退役）的题目比例；<b>编造率</b>＝弃答题中被给出高于阈值答案的比例。留出集既测试扩展词典的口语改述，也测试全新问法。全部判分代码与题集在本地、确定性可复跑。</p>
+
+<table>
+  <caption><b>表 3.</b> 检索结果。主集：27 道可答＋3 道弃答；留出集：9 道可答＋1 道弃答。基线在索引行上做二元组＋词元打分；“＋词典”只在查询时应用 9 条扩展词典（索引不变）。</caption>
+  <thead><tr><th>切分</th><th>设置</th><th class="r">recall@3</th><th class="r">无过时污染</th><th class="r">编造率</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2">主集（30）</td><td>基线</td><td class="r">88.9%（24/27）</td><td class="r">100.0%（30/30）</td><td class="r">0.0%（0/3）</td></tr>
+    <tr><td>＋词典</td><td class="r">100.0%（27/27）</td><td class="r">100.0%（30/30）</td><td class="r">0.0%（0/3）</td></tr>
+    <tr><td rowspan="2">留出集（10）</td><td>基线</td><td class="r">66.7%（6/9）</td><td class="r">90.0%（9/10）</td><td class="r">0.0%（0/1）</td></tr>
+    <tr><td>＋词典</td><td class="r">100.0%（9/9）</td><td class="r">90.0%（9/10）</td><td class="r">0.0%（0/1）</td></tr>
+  </tbody>
+</table>
+
+<figure>
+<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Heiti SC, sans-serif">
+  <line x1="62" y1="152" x2="744" y2="152" stroke="#94a3b8"/>
+  <line x1="62" y1="20" x2="62" y2="152" stroke="#94a3b8"/>
+  <text x="30" y="26" font-size="9.4" fill="#475569">100</text><line x1="57" y1="22" x2="744" y2="22" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="36" y="68" font-size="9.4" fill="#475569">75</text><line x1="57" y1="64" x2="744" y2="64" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="36" y="110" font-size="9.4" fill="#475569">50</text><line x1="57" y1="106" x2="744" y2="106" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="36" y="152" font-size="9.4" fill="#475569">25</text><line x1="57" y1="144" x2="744" y2="144" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <rect x="118" y="37" width="92" height="115" fill="#94a9cf"/>
+  <text x="164" y="31" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">88.9</text>
+  <rect x="224" y="22" width="92" height="130" fill="#1f3b73"/>
+  <text x="270" y="16" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">100</text>
+  <rect x="446" y="65" width="92" height="87" fill="#94a9cf"/>
+  <text x="492" y="59" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">66.7</text>
+  <rect x="552" y="22" width="92" height="130" fill="#1f3b73"/>
+  <text x="598" y="16" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">100</text>
+  <text x="217" y="171" font-size="10.6" text-anchor="middle" fill="#111">主集（30 题）</text>
+  <text x="545" y="171" font-size="10.6" text-anchor="middle" fill="#111">留出集（10 题）</text>
+  <rect x="118" y="182" width="11" height="9" fill="#94a9cf"/><text x="134" y="190" font-size="9.6" fill="#334155">基线打分</text>
+  <rect x="230" y="182" width="11" height="9" fill="#1f3b73"/><text x="246" y="190" font-size="9.6" fill="#334155">＋词典（仅查询侧扩展）</text>
+  <text x="640" y="190" font-size="9.2" fill="#94a3b8">recall@3（%）</text>
+</svg>
+<figcaption><b>图 4.</b> 查询侧扩展前后的 recall@3。词典只有 9 条，原本是为主集的 3 道口语题而写；它在留出集改述题（H01–H03）上的提升令人鼓舞，但不算独立证据——见 §8。</figcaption>
+</figure>
+
+<h3>6.2　RQ1–RQ2：结果与分析</h3>
+<p>在主集上，基线恰好漏掉三题（Q03、Q07、Q10）：它们都用口语谈论一个索引行采用不同词汇的主题（例如“<em>页面大改之后怎么确认没把旧功能弄坏</em>”对应关键词 前端／重构／验伤）。漏召模式是系统性的而非随机的：瓶颈是词面重叠不足，而不是语义理解——这与系统的设计假设一致：智能体是强推理者，记忆的职责是路由，不是推断。</p>
+<p>在查询时应用 9 条词典把两个切分都提升到 100% recall@3，无过时污染与编造率保持不变；全文索引抽查同样显示目标分片排在前列（如 EXP-26 第 1 名，BM25 22.10；EXP-07 第 2 名，17.18；EXP-40 第 3 名，12.44）。词典只改查询写法、不动索引，因此一次失败的扩展不会污染记忆。</p>
+<p>两个负面结果与正面结果同样重要。其一，词典是在看到三处漏召之后写的；留出集的提升说明它能适用于改述，不能说明它可泛化到全新词汇——§8 因此把它称为概念验证。其二，<b>留出集的无过时污染率是 90%</b>：H07 的前 3 名包含已退役分片 SKL-03（“写汇报材料”），它因“标记为退役而非移除”仍占着索引行。查询扩展解决不了这一点，也不应粉饰：索引需要在检索时过滤退役行，列为后续工作。</p>
+<p>弃答表现一致：所有切分在扩展前后编造率都是 0%——在 1,386 份私人/专题文档被排除、226 个公开分片被索引的情况下，三个离题问题（天气、菜谱、薛定谔方程）都因低于阈值而无命中。</p>
+
+<h3>6.3　RQ3：审计闭环抓到了什么（案例研究）</h3>
+<p>2026-12-17，系统在同一天被三路并行的审计者（红队、产出审计、数值评分）审计了两次，均按预先登记的细则执行；第二轮在第一轮整改之后进行。两轮合计给出：<b>14 条红队缺陷（3 个 P0、11 个 P1）与 14 条产出审计偏差</b>，全部附可复现输入；数值评分记录为 83.0/100（＋4.4），随后 82.0/100（−1.0，源于一处新引入的标题不一致）。表 4 归纳了这些故障族——它们对检索基准全都不可见。</p>
+
+<table class="breakok">
+  <caption><b>表 4.</b> 真实对抗式审计发现的治理故障模式（2026-12-17）；全部落在治理层而非检索层，并列出整改后新增的永久检查。</caption>
+  <thead><tr><th>故障模式</th><th>实例（可复现）</th><th>级别 / 轮次</th><th>永久整改</th></tr></thead>
+  <tbody>
+    <tr><td><b>空集合被放行</b>（假绿）</td><td>一次字段归一化把 <code>loaded</code> 改成 <code>loaded_note</code>，使 5 条任务记录的有效分片集合为<em>空</em>，却仍被判“格式合规”。</td><td>P0 / 第一轮</td><td>校验器对严格任务的空集合判失败、对历史任务只警告；5 条记录依据原始文字用 <code>[ROUTE-FIX]</code> 补回。</td></tr>
+    <tr><td><b>编造来源</b></td><td>一次批量回填把 8 条历史中文加载记录映射到错误或发明的分片编号（例如把 <code>github.io</code> 的提及映射成“github 技能”；把 <code>xuequ</code> 映射到 references 文件而非技能本体）。</td><td>P0 ×2 / 第二轮</td><td>删除错误映射；立规则“映射必须有原文依据、同一词元前后一致”；回归用例 REG-044。</td></tr>
+    <tr><td><b>证据被覆盖</b></td><td>追加一行 <code>[ROUTE-FIX]</code> 会静默替换任务申报的 <code>[ROUTE-END]</code> 证据，而不是与之取并集（正是用来让空集合通过的那个机制）。</td><td>P1 / 第二轮</td><td>生效集合 = FIX ∪ 合规 final 编号；夹具断言三个编号都保留。</td></tr>
+    <tr><td><b>判据过宽</b>（判据假绿）</td><td>“何时用”体检匹配了单字（要／当／用户），把实际缺 5 条提示的 46 个技能报成只缺 1 条。</td><td>P1 / 第一轮</td><td>收窄正则；加入“读起来顺但没写何时用”的负例；“永远放行”变异体必须在自检中失败。</td></tr>
+    <tr><td><b>静默分桶错误</b></td><td>日期解析要求纯 <code>YYYY-MM-DD</code> 单元格，3 行带尾注的记录被归入“从未命中”，既虚增衰减清单又掩盖了近期命中。</td><td>P1 / 第一轮</td><td>前缀日期解析；只让承担命中判定的类型参与从未命中统计；自检加断言。</td></tr>
+    <tr><td><b>装饰性规则 / 显示滞后</b></td><td>新写进文档的“失效窗口”格式没有任何脚本读取；一处“D3”降分来自标题写“四条”而实际列了五条；常驻文件数写 6 而盘上只有 5。</td><td>P1 / 第一、二轮</td><td>新规则必须有读者（<code>失效窗口查.py</code>）；标题修正；规范文档改为 5 并同步副本。</td></tr>
+  </tbody>
+</table>
+
+<p>由此得到三点观察。<b>（a）最危险的失败都是“成功”。</b>上面每个 P0 都在某道闸门上产生过“绿”的结果；只有用构造输入做对抗式复现才暴露了它们。<b>（b）治理必须是可执行的，否则不存在。</b>其中一条发现字面上就是“规则写了，没人读”；把“有脚本读”当作规则的定义（而不是加分项）才拿掉了装饰。<b>（c）写回诚实时，抓错很便宜。</b>因为每条审计发现都追加了测试（REG-043、REG-044）与回归运行器，同一类问题不会无声回退：审计的产出是永久资产，不是一纸备忘。</p>
+
+<h3>6.4　RQ4：运行图景</h3>
+<p>撰写时点（2026-12-18），加载日志含 <b>343 个任务</b>，且每天增加数个；严格格式校验器报 1 条新记录含非编号词元，另有 28 条历史记录含自由文本加载、被刻意保留为警告而非失败（以避免编造编号）。44 条回归用例、十行一屏体检、226 个分片索引（未登记 0、失效路径 0）与 63 次快照表明系统在持续维护而非一次性写成。两轮审计前后，记分卡记录九维得分 83.0（前一周为 78.6）以及首次 L1–L8 领先度基线 16/32，其分项诚实地描述了设计：治理与可审计 4/4（L5，最强），分层 3/4（L1）与标准/可移植 3/4（L7），评测与回归 2/4（L6），而自动写回（L2）、检索（L3）、时态/冲突处理（L4）与规模化/多端（L8）各 1/4——也就是说，本文的架构主张恰是自评最强处，自动化与检索成熟度是仍需补的短板。</p>
+
+<h2>7　讨论与经验</h2>
+<p><b>把“法”与记忆分开。</b>多数记忆系统把“我们知道什么”与“智能体必须怎样做”混在一起。这让规则在提示词中无限膨胀、不可证伪、没有责任人。一个很小、有预算、需所有者批准的规则文件，加上从始终注入的摘要指过去的指针，把规则变成一部受审计的宪法，并让记忆保持纯描述性。</p>
+<p><b>可审计性逼人谦逊。</b>写这篇系统报告逼我们采用一种值得推荐的主张方式：没有日志行就不说“系统记住了”；没有脚本读取就不叫“规则”；空检查不能给“通过”。表 4 的三个 P0 都发生在“检查被允许在没有证据的情况下成功”时。通用反模式是<em>空泛性</em>：一个通过条件可被平凡满足的校验器。我们的回应——非空证据集必须成立；不可验证的项目不得报成已验证；每条判据都必须有一个能让它变红的变异体——可迁移到任何依赖自述状态的智能体栈。</p>
+<p><b>对个人记忆而言“不自动写”是特性。</b>自动生成的摘要效率高但不透明；一个错误的摘要会扩散。我们的写回是一份“不做完就大声失败”的清单，与“记忆刷写”自动化趋势[16] 有意相反。对一个需要错误可追责的单用户来说，人工在环成本很小；对高吞吐多用户部署，本设计会太慢，需要带复核队列的类型化写回代理。</p>
+<p><b>只要保留文本，双时态很便宜。</b>Graphiti 把有效性放在图的边上[9]；我们把它放在 Markdown 文件头部的类 YAML 字段里，并用一行 ⛔ 做镜像。前者支持图查询，后者让每一条事实都可 diff、并可被必须遵守它的智能体直接阅读。两者都能回答“现在”对“当时”；只有后者不需要数据库。</p>
+<p><b>社区插件给了六条可借鉴机制，我们逐条标了落点。</b>DSH 记忆插件生态[20–24] 独立验证了我们的多数取向，也暴露了我们尚未兑现的能力。我们把其中五条列入近期路线而非仅写愿景，每条绑定一个本机改动点：（B1）在既有双时态字段上增设 <em>belief</em> 检索口径（“在日期 <em>t</em> 系统当时相信什么”，按 <code>ra/ia</code> 而非 <code>vf/vt</code> 过滤），使第 9 节“能否证明曾在何时相信什么”成为可调用能力而非口号——落点 <code>失效窗口查.py</code> 的 <code>--asof-belief</code> 视图；（B2）把内容来源与写入通道分离（<code>origin</code> 由代码钉死，低权威不得覆盖高权威），直接堵住表 4 的“编造来源”故障族——落点附录 A.2 头部字段加 <code>origin</code> 并由 <code>条目schema查.py</code> 校验；（B3）写回时先判冲突再判去重（否定翻转的相似条目相似度可高至 0.92，先去重会误删），补上“失效不删除”之外的“冲突不静默”；（B4）用条目 helpful/harmful 计数＋幂律衰减取代“从未命中”的二值衰减，把路由质量从“命中没有”升级到“命中后有没有用”，直指 L3/L6 短板——落点索引行加计数字段、并入 <code>索引FTS.py</code> 打分权重；（B5）注入超预算时显式报“另有 N 条因预算省略”而非静默截断，因为静默截断正是本节所指“空泛性”反模式的一种。这五条改数据结构小、回归风险低。另有一条（B6）——压缩前“逐字胶囊”与写入修订号并发合并[24]——与我们的单写者假设相冲（见第 8 节），属路线级改动，本轮只列为未来工作、不在本机实施；把与前提冲突的机制当作待验证项而非直接采纳，本身就是治理。</p>
+
+<h2>8　效度威胁与伦理</h2>
+<p><b>内部效度。</b>基准为自建（30＋10 题，单一领域，中文），扩展词典是在看过三处漏召之后写的；留出集的增益只表明对改述稳健，不表明对词汇迁移稳健。n=40 时统计检验意义有限；分数只应看作工程遥测，而非总体估计。九维细则与 L1–L8 记分卡属于自评工具：虽由独立评分角色依据证据行填写，但并非独立外部评价。</p>
+<p><b>外部效度。</b>单一用户、单一工作站、单一语言对、单一高风险个人工作流。结果未必迁移到有并发写入者的多用户系统（我们的单写者假设是文件级治理可行的前提）、延迟敏感场景，或大几个数量级的记忆库（在那里向量或图索引才有价值）。我们未在 LoCoMo[11] 或 LongMemEval[12] 上运行，也未与 Mem0/Letta/Zep 做头对头对比；这是本报告与基准论文之间的主要差距，列为首要后续实验。同期社区插件[20–24] 独立收敛到分层、双时态与预算等取向，说明这些机制并非本设计特有；但也正因此，本报告的贡献应限定于<em>围绕文件的可执行治理纪律</em>（加载登记、预算审批闸、对抗式回归审计），而非任何单点机制。我们亦未与上述插件做基准对比（它们多数无公开评测），此为第 7 节所列借鉴项之后需要补上的对照。</p>
+<p><b>构念效度。</b>分片编号的 recall@3 只是检索质量的代理，并非端到端任务成功率；取回分片仍可能被误读。44 条回归用例验证的是不变量，不是有用性。审计发现由构建系统的同一类智能体产生，外部审计者可能发现更多。</p>
+<p><b>伦理与隐私。</b>记忆中包含个人与机构信息；公开稿只报聚合计数，从不涉及内容。索引按前缀排除私人笔记与专题语料，且排除数被打印。本报告不随附任何数据。更深的问题——一个人的工作记忆是否应交由模型提供方长期保存——正是本设计坚持本地、文件化、可导出且可手工删除的理由。</p>
+
+<h2>9　结论</h2>
+<p>本文描述了三层八库：一个面向持续运行的单用户智能体的文件原生记忆系统，其区分性主张不是召回而是<em>治理</em>：有预算的法、有编号且被登记的检索、强制写回、不删除的双时态失效，以及带可执行判据的对抗式审计闭环。在一个不大但诚实的两切分基准上，词面召回很高，其边界恰在设计预测之处——入口侧的口语词汇，以及仍留在索引中的退役分片——而编造的答案始终为零。两轮对抗式审计发现了三起任何检索指标都不会注意到的 P0 级“假绿”故障，并全部转为永久回归测试。更广泛的方法论启示是：对智能体的记忆的评估，不仅应看它记住了什么，还应看人们能否证明它曾在何时相信过什么，以及为什么改变了主意。</p>
+
+<h2>参考文献</h2>
+<ol class="refs">
+  <li>T. R. Sumers, S. Yao, K. Narasimhan, T. L. Griffiths. <i>Cognitive Architectures for Language Agents</i>. TMLR, 2024. arXiv:2309.02427.</li>
+  <li>C. Packer, S. Wooders, K. Lin, V. Fang, S. G. Patil, I. Stoica, J. E. Gonzalez. <i>MemGPT: Towards LLMs as Operating Systems</i>. arXiv:2310.08560, 2023.</li>
+  <li>J. S. Park, J. C. O’Brien, C. J. Cai, M. R. Morris, P. Liang, M. S. Bernstein. <i>Generative Agents: Interactive Simulacra of Human Behavior</i>. UIST 2023. arXiv:2304.03442.</li>
+  <li>N. Shinn, F. Cassano, A. Gopinath, K. Narasimhan, S. Yao. <i>Reflexion: Language Agents with Verbal Reinforcement Learning</i>. NeurIPS 2023. arXiv:2303.11366.</li>
+  <li>G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, A. Anandkumar. <i>Voyager: An Open-Ended Embodied Agent with Large Language Models</i>. arXiv:2305.16291, 2023.</li>
+  <li>A. Zhao, D. Huang, Q. Xu, M. Lin, Y.-J. Liu, G. Huang. <i>ExPeL: LLM Agents Are Experiential Learners</i>. AAAI 2024. arXiv:2308.10144.</li>
+  <li>B. J. Gutiérrez, Y. Shu, Y. Gu, B. C. Ross, Y. Su, et al. <i>HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models</i>. NeurIPS 2024. arXiv:2405.14831.</li>
+  <li>P. Chhikara, D. Khant, S. Aryan, T. Singh, D. Yadav. <i>Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</i>. arXiv:2504.19413, 2025.</li>
+  <li>P. Rasmussen, P. Paliychuk, T. Beauvais, J. Ryan, D. Chalef. <i>Zep: A Temporal Knowledge Graph Architecture for Agent Memory</i>. arXiv:2501.13956, 2025.</li>
+  <li>W. Xu, Z. Liang, K. Mei, H. Gao, J. Tan, Y. Zhang. <i>A-MEM: Agentic Memory for LLM Agents</i>. arXiv:2502.12110, 2025.</li>
+  <li>A. Maharana, D.-H. Lee, S. Tulyakov, M. Bansal, F. Barbieri, Y. Fang. <i>Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo)</i>. ACL 2024. arXiv:2402.17753.</li>
+  <li>D. Wu, H. Wang, W. Yu, Y. Zhang, K. Chang, D. Yu. <i>LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</i>. ICLR 2025. arXiv:2410.10813.</li>
+  <li>Z. Zhang, X. Bo, C. Ma, R. Li, X. Chen, Q. Dai, J. Zhu, Z. Dong, J.-R. Wen. <i>A Survey on the Memory Mechanism of Large Language Model based Agents</i>. arXiv:2404.13501, 2024.</li>
+  <li>Anthropic. <i>Equipping agents for the real world with Agent Skills</i>. 工程博客，2025 年 10 月。https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills</li>
+  <li>AGENTS.md：用于指导编程智能体的简单开放格式。https://agents.md（2025）。</li>
+  <li>OpenClaw 贡献者。<i>openclaw/openclaw</i>。GitHub 仓库，2025–2026。https://github.com/openclaw/openclaw</li>
+  <li>Nous Research。<i>Hermes Agent</i>。GitHub 仓库，2026。https://github.com/NousResearch/hermes-agent</li>
+  <li>Letta 贡献者。<i>letta-ai/letta</i>（原 MemGPT）。GitHub 仓库。https://github.com/letta-ai/letta</li>
+  <li>Anthropic。<i>Effective context engineering for AI agents</i>。工程博客，2025 年 9 月。</li>
+  <li>00080000。<i>dsh-project-memory</i>：DSH 读时项目记忆插件。GitHub 仓库，2026。https://github.com/00080000/dsh-project-memory</li>
+  <li>1129742588。<i>dsh-memory-tiers</i>：六层本地记忆插件。GitHub 仓库，2026。https://github.com/1129742588/dsh-memory-tiers</li>
+  <li>13576751971。<i>dsh-memory-band</i>：本地三段式记忆带插件（24h 保护带、话题召回、场景回放，零嵌入）。GitHub 仓库，2026。https://github.com/13576751971/dsh-memory-band</li>
+  <li>1720198650。<i>dsh-cognition-engine</i>：双时态＋准则本＋冲突裁决的本地长期记忆引擎。GitHub 仓库，2026。https://github.com/1720198650/dsh-cognition-engine</li>
+  <li>18477514055。<i>dsh-ledger-memory</i>：台账记忆——DSH 的工程化项目记忆插件。GitHub 仓库，2026。https://github.com/18477514055/dsh-ledger-memory</li>
+</ol>
+
+<h2 class="pb">附录 A　文件格式与字段语义</h2>
+
+<div class="box">
+<h4>A.1　规则文件头部（<code>AGENTS.md</code>）</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.45; margin:0;">---
+lineBudget: 145          # 行数硬闸（复核脚本第①段检查）
+byteBudget: 43000        # 第二道闸：防止“把行写密”绕过行数
+owner: &lt;所有者&gt;          # 改动须所有者确认
+lastReviewed: 2026-12-17
+---
+# 编号铁律 + 路由表 + 文件地图</pre>
+</div>
+
+<div class="box">
+<h4>A.2　双时态文档头部（知识／经验条目）</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.45; margin:0;">---
+id: KB-26                 # 稳定编号（可选）
+type: 事实                # 事实 | 教训 | ...
+created: 2026-12-17
+updated: 2026-12-17
+valid_from: 2026-12-17    # 世界时间起点（可选）
+valid_to: 2027-12-17      # 世界时间终点；空 = 至今有效
+recorded_at: 2026-12-17   # 记录时间起点
+invalidated_at: …         # 记录时间终点；须带 superseded_by
+superseded_by: 经验/…md   # 替代条目，必须在盘
+supersedes: 经验/…md      # 本条目所替代的旧条目（可选）
+source: 实测 …            # 来源（出现字段则不可为空）
+---</pre>
+<p class="small" style="margin:4px 0 0;">由 <code>条目schema查.py</code> 校验（日期、顺序 <code>valid_from ≤ valid_to</code>、失效必须带在盘的 <code>superseded_by</code>）。所有字段均为可选；无头部的旧条目仍然合法。正文标记可并存：<code>⛔ 失效：2026-12-17 → 见 经验/…md</code>；两者同时存在时要求一致。</p>
+</div>
+
+<div class="box">
+<h4>A.3　分片索引行</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.45; margin:0;">| KB-26 | 知识库/记忆基准口径与留出集结果.md | 知识 | 查记忆基准主集 30 题与留出集 10 题的口径与数字 | 记忆基准/留出集/查询扩展/recall | 2026-12-17 |
+  编号     路径（相对根目录）             类型   适用事项（任务类型）                         关键词（检索词）               最后命中</pre>
+</div>
+
+<div class="box">
+<h4>A.4　加载日志记录（每事件一行）</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.45; margin:0;">[ROUTE]     task_id: 20261217-12 | level: 常规 | sid: 7de14583 | loaded: GEN-00,GEN-13,KB-19 |
+            considered_rejected: … | reason: …
+[ROUTE-END] task_id: 20261217-12 | final: GEN-00,GEN-13,KB-19 | reason: …
+[ROUTE-FIX] task_id: 20261216-01 | loaded: SKL-22,… | reason: 按原始文字补录</pre>
+<p class="small" style="margin:4px 0 0;">校验：编号必须存在于索引；未知编号、重复任务号与（严格模式）空生效集合判失败；历史非编号词元按决定只警告（不悄悄改写）。</p>
+</div>
+
+<h2>附录 B　可复现性与产物索引</h2>
+<p>以下命令可复现本文全部数字（路径相对记忆根目录 <code>~/.workbuddy</code>，工具在 <code>工具/</code>）：</p>
+<ul class="small">
+  <li><b>体量（表 1）：</b><code>python3 data/measure.py</code> → <code>data/measure.json</code>（各库文件数与字节；实测 2026-12-17）。</li>
+  <li><b>检索基准（表 3、图 4）：</b><code>python3 工具/记忆基准.py</code> 与 <code>… --expand</code>（主集）；<code>… --bank 评测集/记忆基准-留出集.json [--expand]</code>（留出集）。结果存 <code>评测集/记忆基准结果.md</code> 与 <code>评测集/记忆基准-留出集结果.md</code>。自检：<code>--selftest</code>。</li>
+  <li><b>索引与留痕校验：</b><code>rebuild_index.py --check</code>；<code>validate_route.py --log 评测集/route-log.md --known 评测集/已知缺陷.md</code>；<code>python3 工具/留痕校验回归.py --selftest</code>。</li>
+  <li><b>双时态检查：</b><code>python3 工具/失效窗口查.py --all</code> ／ <code>--asof 2027-12-18</code> ／ <code>--selftest</code>；<code>python3 工具/条目schema查.py</code>。</li>
+  <li><b>失效与卫生套件：</b><code>python3 工具/索引FTS.py --check</code>；<code>python3 工具/记忆整理提案.py</code>；<code>bash 工具/记忆系统体检.sh</code>（10 行，退出码 0/1）。</li>
+  <li><b>审计轨迹：</b><code>docs/</code> 下两轮报告、<code>评测集/scores.md</code>、<code>变更记录.md</code>、Git 快照历史。</li>
+</ul>
+<p class="small"><b>不可从本报告直接复现的部分：</b>私人语料本身（个人与机构文档）、审计过程稿（模型生成的报告），以及在外部基准上的结果（未运行）。以上数字均取自 2026-12-17/18 的系统；完整存储共 213,800 个文件、22,804.31 MB，其中 97.3% 为不参与检索基准的用户项目产物。</p>
+
+<h2>附录 C　一屏体检（实测样例）</h2>
+<p class="small">十行体检（<code>bash 工具/记忆系统体检.sh</code>；退出码 0 为全绿、1 为有硬失败）是月度评审与审计闭环的常规遥测。样例截取于 2026-12-17 16:26；实时计数每日会漂移。</p>
+<pre class="codeout">== 记忆系统体检 2026-12-17 16:26:00 ==
+1 复核     结论：复核通过（硬项 0 失败，另有警告 1 项）
+2 七库     结论：七库全绿
+3 索引对拍 索引 225 条 | 磁盘 159 片
+4 路由衰减 命中类(GEN/EXP/KB/REG) 分桶：0-7=49 8-30=12 31-60=68 61-90=0 90+=0 never=10   候选：10 条
+5 技能触发 缺 name/description 或 frontmatter 坏：0 个
+6 失效窗口 失效标记 0 条 ｜ 不合规 0 条 ｜ 对拍不合规 0 条 ｜ 提示 0 条
+7 留痕     索引编号 226 个 | 解析到任务 339 个 | 失败 0 个 | 校验2 未执行 339 个
+8 快照     主库 745b28f ｜ 记忆库 c2900cb
+9 FTS索引  ✅ 索引 226 条 ｜ ROUTING_INDEX 226 行
+10 记忆基准 recall@3 88.9% (24/27)   过时过滤率 100.0% (30/30)   编造率 0.0% (0/3)
+-- 记忆系统体检：通过 --</pre>
+<p class="small">读法：第 4 行列出的是命中衰减候选（排序提示，从不删除）；第 6 行显示该日失效标记为 0；第 7 行把无法验证的第二项校验如实报为“未执行”而不是“通过”——这一原则是在表 4 的 P0 事件之后确立的。</p>
+
+
+<h2>附录 D　论点—证据对照表</h2>
+<p class="small">按「写论文」技能预投稿清单，把全文主干主张逐条对到本机证据与复现命令（避免“主张强度大于证据强度”）。</p>
+<table>
+  <caption><b>表 D1.</b> 主张—证据—复现命令。</caption>
+  <thead><tr><th>主张</th><th>证据（实测）</th><th>复现位置 / 命令</th></tr></thead>
+  <tbody>
+    <tr><td>规则层独立、有界、可审</td><td>AGENTS.md 144/145 行、42,969/43,000 B；常驻五件全部在行/字节限额内</td><td>复核.sh ①②；工具/常驻五件限额.tsv</td></tr>
+    <tr><td>分片路由与加载登记可机检</td><td>索引 226 行、未登记 0、失效路径 0；撰写时 345→347 个任务中严格格式失败 1–3 条、未知编号 0</td><td>rebuild_index.py --check；validate_route.py</td></tr>
+    <tr><td>双时态可答“现在/当时”</td><td>试点 2 条；--asof 2027-12-18 时 KB-26 过期不列；对拍不合规 0</td><td>失效窗口查.py --all / --asof；条目schema查.py</td></tr>
+    <tr><td>查询扩展带来实测收益</td><td>主集 recall@3 88.9%→100%；留出集 66.7%→100%；编造率 0%；过时过滤 100%/90%（负面结果）</td><td>记忆基准.py / --expand / --bank</td></tr>
+    <tr><td>审计闭环能抓“假绿”并沉淀为回归</td><td>两轮 RED 14 条（3 P0）＋AUD 14 条；REG-043、REG-044；九维 83.0→82.0</td><td>docs/ 两轮报告；评测集/scores.md；评测集/cases/</td></tr>
+    <tr><td>规模与治理开销可控</td><td>八库 213,800 文件 / 22,804.31 MB；体检 10 行；复核 16 段；快照 63 次</td><td>data/measure.json；记忆系统体检.sh；git log</td></tr>
+  </tbody>
+</table>
+
+<div class="footer">
+技术报告 · 三层八库（3L8S）· 2026-12-17/18 写于单用户 macOS 工作站 · 全部量化结论可追溯至本机测量文件；局限见 §8；未经同行评审；不含任何个人或机构内容。
+</div>
+
+</div>
+</body>
+</html>

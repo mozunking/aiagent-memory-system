@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Governed Memory System for LLM Agents (English edition)</title>
+<style>
+  @page { size: A4; margin: 17mm 19mm 16mm 19mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Charter", "Georgia", "Times New Roman", "Songti SC", serif;
+    font-size: 9.9pt; line-height: 1.46; color: #111; margin: 0;
+  }
+  .paper { max-width: 100%; }
+  header { border-bottom: 1.4px solid #1f3b73; padding-bottom: 10px; margin-bottom: 14px; }
+  .kicker { font-size: 8.2pt; letter-spacing: 1.4px; text-transform: uppercase; color: #1f3b73; font-family: "Helvetica Neue", Arial, sans-serif; margin-bottom: 6px; }
+  h1 { font-size: 19.5pt; line-height: 1.22; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.1px; }
+  .subtitle { font-size: 10.6pt; color: #334155; margin: 0 0 10px; }
+  .authors { font-size: 10pt; margin-bottom: 2px; }
+  .affil { font-size: 8.6pt; color: #555; line-height: 1.4; }
+  .meta { display: flex; justify-content: space-between; font-size: 8.2pt; color: #64748b; margin-top: 6px; font-family: "Helvetica Neue", Arial, sans-serif; }
+  .abstract { background: #f6f8fc; border: 1px solid #d9e2f2; border-radius: 4px; padding: 9px 12px; margin: 0 0 12px; font-size: 9.4pt; line-height: 1.5; }
+  .abstract b.lbl { font-variant: small-caps; letter-spacing: .5px; }
+  .cnabs { font-size: 9pt; color: #1e293b; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #c7d4ea; }
+  h2 { font-size: 13pt; margin: 16px 0 5px; color: #16306b; border-bottom: 1px solid #dbe3f0; padding-bottom: 2px; break-after: avoid; }
+  h3 { font-size: 10.6pt; margin: 11px 0 3px; color: #1f3b73; break-after: avoid; }
+  h4 { font-size: 9.9pt; margin: 9px 0 2px; break-after: avoid; }
+  p { margin: 0 0 6px; text-align: justify; hyphens: auto; }
+  .lead { font-weight: 600; }
+  ul, ol { margin: 2px 0 6px; padding-left: 18px; }
+  li { margin-bottom: 2.5px; text-align: justify; }
+  .contrib li { margin-bottom: 3px; }
+  code, .mono { font-family: "SF Mono", "Menlo", "Consolas", monospace; font-size: 8.5pt; background: #f2f4f8; padding: 0 2px; border-radius: 2px; }
+  .eq { font-family: "Charter", Georgia, serif; font-style: italic; text-align: center; margin: 6px 0 8px; font-size: 10pt; }
+  .eq .tag { float: right; font-style: normal; color: #64748b; font-size: 8.6pt; }
+  figure { margin: 10px 0 12px; break-inside: avoid; text-align: center; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption, .cap { font-size: 8.4pt; color: #334155; text-align: left; line-height: 1.4; margin-top: 4px; }
+  figcaption b, .cap b { color: #111; }
+  table.breakok { break-inside: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 4px 0 4px; break-inside: avoid; }
+  caption { caption-side: top; text-align: left; font-size: 8.4pt; color: #334155; line-height: 1.4; margin-bottom: 3px; }
+  caption b { color: #111; }
+  th { background: #eef2f9; color: #16306b; font-weight: 700; text-align: left; padding: 3px 5px; border-top: 1.2px solid #1f3b73; border-bottom: 0.8px solid #94a9cf; }
+  td { padding: 2.6px 5px; border-bottom: 0.5px solid #dbe3f0; vertical-align: top; }
+  tr:last-child td { border-bottom: 1.2px solid #1f3b73; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  td.c, th.c { text-align: center; }
+  .note { font-size: 8.2pt; color: #64748b; margin-top: 1px; }
+  .twocol { column-count: 2; column-gap: 16px; }
+  .refs { font-size: 8.3pt; line-height: 1.42; }
+  .refs li { margin-bottom: 2px; }
+  .box { border: 1px solid #cfdbf0; border-left: 3px solid #1f3b73; background: #f8fafd; padding: 7px 10px; margin: 8px 0; font-size: 9.1pt; break-inside: avoid; }
+  .box h4 { margin-top: 0; }
+  .codeout { font-family: "SF Mono","Menlo","Consolas",monospace; font-size: 7.9pt; line-height: 1.5; background: #f7f9fc; border: 1px solid #dbe3f0; border-radius: 4px; padding: 8px 11px; white-space: pre-wrap; margin: 5px 0 8px; break-inside: avoid; }
+  .footer { margin-top: 14px; padding-top: 6px; border-top: 1px solid #dbe3f0; font-size: 7.8pt; color: #94a3b8; }
+  .pb { break-before: page; }
+  .small { font-size: 8.6pt; }
+  .kw { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.4pt; color: #475569; margin-top: 5px; }
+  .twofig { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="paper">
+
+<header>
+  <div class="kicker">Technical Report · Systems for Language Agents · December 2026</div>
+  <h1>A Governed Memory System for LLM Agents:<br>A File-Native Three-Layer, Eight-Store Architecture with Bi-Temporal Invalidation and Auditable Write-Back</h1>
+  <div class="subtitle">A single-user, offline memory system whose memory is inspectable, versioned, provably invalidatable, and continuously audited.</div>
+  <div class="authors">Lei Liu &nbsp;·&nbsp; Zeming Liu</div>
+  <div class="affil">Single-workstation deployment (macOS, <code>~/.workbuddy</code>), in continuous production use for personal knowledge work.<br>
+  Artifacts, measurements and benchmark definitions are local and reproducible from the commands in Appendix B.</div>
+  <div class="meta"><span>Preprint · not peer-reviewed</span><span>All numbers measured on-device 2026-12-17 / 2026-12-18</span></div>
+</header>
+
+<div class="abstract">
+<b class="lbl">Abstract.</b> Language-model agents wake up amnesic: each session starts from a bounded context window and forgets everything that is not re-supplied. A fast-growing line of work builds memory for such agents (paged memory, extracted vector memories, temporal knowledge graphs, file-based agent workspaces). These systems are judged mainly by what they <em>remember</em>. For a persistent, single-user assistant that acts on personal knowledge and irreversible operations, a second question matters at least as much: what may the agent <em>trust</em>, and who can prove that a stored belief was valid when it was used? We present <b>3L8S</b> (Three Layers, Eight Stores), a file-native memory system organized into a <em>rules layer</em> (discipline and routing index), a <em>sedimentation layer</em> (knowledge, experience, project and memory stores), and a <em>capability layer</em> (experts, skills, plugins). Its defining property is <em>governance as a first-class mechanism</em>: bounded rule files (145 lines / 43,000 bytes) with per-file resident budgets; a numbered shard index (226 shards) with load accounting on every task; mandatory write-back before task closure; <em>bi-temporal invalidation</em> that never deletes superseded beliefs; and an adversarial audit loop (red team, output audit, numeric scorecard, 44 regression cases) that has caught three P0 “false-green” failures in live operation. On a 30-question retrieval benchmark plus a 10-question held-out set, the baseline router achieves 88.9% and 66.7% recall@3 respectively, while a small query-expansion lexicon lifts both to 100% at zero abstention cost (0% fabrication), and stale-free retrieval is 100% / 90% — the gap is precisely one retired shard still competing in the index, a failure the governance model makes visible rather than hides. We report the architecture, the field-level design, the evaluation, the failure taxonomy discovered by auditing our own system, and the threats to validity.</div>
+<div class="kw"><b>Keywords:</b> language-agent memory · memory governance · bi-temporal validity · context engineering · auditability · file-native systems</div>
+</div>
+
+<h2>1　Introduction</h2>
+
+<p>A language-model agent runs inside a context window. When the window closes, everything the agent “knew” that was not written down is gone; the next session is a capable stranger who has never met you. Practice and research have answered this with memory: working/archival tiers [2], reflective episodic stores [3,4], skill libraries [5,6], associative indexing [7], production extract-and-update memories [8], temporal knowledge graphs [9], and file-based agent workspaces [16,17,19]. The shared question of these systems is, naturally, <em>what should be remembered and how should it be retrieved?</em></p>
+
+<p>That question is necessary but incomplete once the agent acts in a real, persistent, single-user setting. Three further questions decide whether the memory can be <em>trusted</em>:</p>
+<ul>
+  <li><b>Authority.</b> Which parts of “memory” are rules that constrain behaviour, who may change them, and how large may they grow before they crowd out the task itself? In most systems the operating rules live in an unguarded system prompt; there is no budget, no owner, no change log.</li>
+  <li><b>Temporal truth.</b> A stored fact may be true when recorded and false later. Most systems answer with overwrite or deletion. Overwrite erases the evidence of what was believed earlier; but “what did we believe on date <em>t</em>?” is exactly what an audit needs.</li>
+  <li><b>Proof of process.</b> How would anyone know the agent actually loaded the rule it cites, or wrote back what it learned? An agent can claim both while doing neither. Verification must be external to the model’s own narration.</li>
+</ul>
+
+<p>This is not a hypothetical worry. In our own deployment, running an adversarial audit (“red team”) against the system’s governance layer found <b>three P0 failures in a single day</b> (§6.5): a log-normalization change made the validator accept an <em>empty</em> evidence set as “pass”; a batch provenance patch <em>fabricated</em> 8 shard mappings that were never in the original logs; an “invalidation window” rule had been written in prose but read by no script, which we classify as a decorative rule. None of these were memory-retrieval failures. All were governance failures, and all were invisible to recall metrics.</p>
+
+<p><b>Our approach.</b> We present a memory system for a single-user workstation whose memory is entirely made of plain files, organized as three layers and eight stores (3L8S), and whose operation is wrapped in explicit governance: bounded rule files, a numbered shard index with mandatory load accounting, bounded resident context, write-back as a precondition for task closure, bi-temporal invalidation fields with line-level compatibility, an executable validator, and an adversarial audit loop with a numeric scorecard and regression suite. Nothing in the design requires a vector database or a hosted service. The system is in daily use; the measurements in this paper are taken from it.</p>
+
+<p><b>Contributions.</b></p>
+<ol class="contrib">
+  <li><b>Reference architecture and vocabulary for governed memory.</b> We separate the <em>rules layer</em> (normative, budgeted, changed only with owner approval) from the <em>sedimentation layer</em> (descriptive memory) and the <em>capability layer</em> (procedures, role packs, external tools), give each store a single responsibility, and define invariants that are checkable by script (§3–§4).</li>
+  <li><b>A file-native mechanism set.</b> Shard-routed retrieval with per-task load logging; a dual budget on rule files; write-back checklists with an external trigger; a bi-temporal invalidation window (<code>valid_from</code>, <code>valid_to</code>, <code>recorded_at</code>, <code>invalidated_at</code>, <code>superseded_by</code>) that separates event time from record time while remaining backward-compatible with line-level markers (§4.4–§4.6).</li>
+  <li><b>An audit methodology and evidence that it works.</b> A three-auditor protocol (red team, output auditor, numeric scorer), a 9-dimension rubric plus a separate L1–L8 leadership scorecard, and 44 regression cases. From the live audit we extract a taxonomy of six governance failure modes that carry recall metrics do not see (§6.5, Table 4).</li>
+  <li><b>An empirical baseline with disclosed negatives.</b> Two retrieval splits (30 main + 10 held-out questions, Chinese, with abstention and staleness probes), a query-expansion ablation (88.9→100 and 66.7→100 recall@3, 0% fabrication), and the failure of stale filtering when retired shards remain in the index (100% / 90%) — reported rather than hidden (§6).</li>
+</ol>
+
+<h2>2　Related Work</h2>
+
+<h3>2.1　Memory in cognitive-architecture and agent literature</h3>
+<p>CoALA [1] organizes language-agent memory into working, episodic, semantic and procedural components and remains the cleanest taxonomy. Our <em>sedimentation layer</em> is close to its episodic/semantic/procedural split: the knowledge store holds semantic facts, the experience store holds procedural lessons (with their failures), the memory store holds biographical/autobiographical states, and the project store holds task-bound artifacts. Two additions distinguish our layout: (i) a <em>rules layer</em> that is not memory at all — it is the agent’s standing law, with budgets and change control; and (ii) a <em>capability layer</em> that turns procedural memory into loadable procedures (skills), role packs (experts) and external affordances (plugins).</p>
+<p>Hierarchical and paged memories are the classical mechanism family: MemGPT/Letta [2] treats the context window as RAM and external storage as disk with explicit paging; Generative Agents [3] store an append-only memory stream with reflection; Reflexion [4] writes behavioural lessons back from failures; Voyager [5] grows a library of verified skills; ExPeL [6] extracts cross-task insights from success/failure trajectories. Our experience store is of the ExPeL/Reflexion kind; our skill store follows Voyager’s verified-skill idea. HippoRAG [7] is the closest to our routing index: a lightweight index that points to where content lives instead of embedding everything. A-MEM [10] links memory notes into a network — the opposite trade-off (automatic structure vs. explicit human-auditable index). Surveys [13] map this space in detail.</p>
+
+<h3>2.2　Production memory systems</h3>
+<p>Mem0 [8] runs an extraction-and-update loop (add/update/delete/no-op) over user and agent memories, optimizing token efficiency and answer quality. Zep/Graphiti [9] models memory as a temporal knowledge graph with fact-level validity intervals (<code>valid_at</code>/<code>invalid_at</code> alongside ingestion times) and reports strong long-dialogue results; it is the direct inspiration for our bi-temporal fields, simplified from graph edges to document front-matter so that every field stays human-readable and reviewable. Letta [18] introduces memory blocks with metadata and background/sleep-time agents that consolidate memories outside the main loop. Mem0 and Zep rely on LLM calls on the write path and on services (vector/graph stores); we intentionally pay the opposite cost: <em>zero LLM calls on the write path</em>, zero services, all state as text, at the price of manual (or checklist-driven) curation.</p>
+
+<h3>2.3　File-native agents, skills and context engineering</h3>
+<p>Anthropic’s Agent Skills [14] employ progressive disclosure: a skill’s short description sits in context; the body is loaded only when matched; attachments later still. AGENTS.md [15] has become a de-facto convention for repository-local agent instructions (Node/Python project residents), and context-engineering guidance [19] recommends just-in-time retrieval and structured notes rather than dumping a corpus. OpenClaw [16] makes the workspace itself memory: <code>AGENTS.md</code>, <code>SOUL.md</code>, <code>USER.md</code>, <code>IDENTITY.md</code>, <code>MEMORY.md</code>, daily <code>memory/YYYY-MM-DD.md</code>, and <code>skills/SKILL.md</code>, with an automatic “memory flush” before context compaction. Hermes Agent [17] pairs resident memory files with SQLite/FTS history and a self-improving skill loop. Our resident five files and daily-log convention are isomorphic to this family by convergence; what we add is the <em>discipline around the files</em>: budgets with owner approval, shard numeration with per-task load logs, a completion checklist, and adversarial regression auditing. Table 5 positions the systems.</p>
+
+<table class="breakok">
+  <caption><b>Table 5.</b> Positioning against representative work. “Governed” means explicit, script-checkable invariants on rule size/change, write-back and verification of the system itself. Levels are our reading of each system’s public descriptions, not benchmarked comparisons. The local plugin-ecosystem family is positioned in §2.4.</caption>
+  <thead><tr><th>Aspect</th><th>CoALA [1]</th><th>MemGPT / Letta [2,18]</th><th>Mem0 [8]</th><th>Zep / Graphiti [9]</th><th>OpenClaw / Hermes [16,17]</th><th>3L8S (this work)</th></tr></thead>
+  <tbody>
+    <tr><td>Primary form</td><td>taxonomy</td><td>paged tiers; blocks</td><td>extracted facts + vector</td><td>temporal KG</td><td>workspace files + tools</td><td>files, 3 layers × 8 stores</td></tr>
+    <tr><td>Rule layer w/ budget</td><td>—</td><td>—</td><td>—</td><td>—</td><td>convention (AGENTS.md)</td><td>yes: 145 lines / 43 KB, dual gate, owner approval</td></tr>
+    <tr><td>Write path</td><td>—</td><td>agent tool call</td><td>LLM extract/update</td><td>LLM graph ops</td><td>auto flush + agent</td><td>checklist + external trigger (no auto-write)</td></tr>
+    <tr><td>Temporal validity</td><td>—</td><td>—</td><td>update/delete</td><td>bi-temporal edges</td><td>append-only logs</td><td>bi-temporal fields + ⛔ line, no deletion</td></tr>
+    <tr><td>Retrieval</td><td>—</td><td>paging</td><td>vector + graph</td><td>hybrid graph/vector</td><td>hybrid BM25/vector</td><td>shard index → bigram scorer → FTS5 BM25 → expansion lexicon</td></tr>
+    <tr><td>Load accounting</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>per-task shard IDs logged &amp; validated</td></tr>
+    <tr><td>Self-audit</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>red team / output audit / 9-dim + L1–L8, 44 regression cases</td></tr>
+    <tr><td>Deployment</td><td>—</td><td>service</td><td>service</td><td>service</td><td>gateway</td><td>single-user local, no daemon</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4　Contemporaneous plugin-ecosystem practice</h3>
+<p>In parallel with this work, a community plugin ecosystem (represented by DeepSeek Harness, DSH) has independently converged on mechanisms close to ours: local, file-native, zero-embedding. Five open repositories are verifiable. Project memory binds memories to in-flight tasks [20]. A tiered-memory plugin advertises “remember what you said, forget what’s irrelevant, cost stays flat however long the chat runs,” making a hard cost ceiling a first-class constraint that echoes our R3 [21]. A memory-band plugin injects proactively through three segments — a 24-hour protection band as a stable prefix for every new session, topic-keyed 2-gram recall, and scene replay on hit — with no retrieval tool call [22]. The cognition engine is the most complete design in the family: over bi-temporal storage it exposes four retrieval stances (strict “what is true now”, historical “what was true then”, belief “what we believed then”, associative), per-entry helpful/harmful counters with power-law decay (reported half-life 168 h), a separation of content source from write channel (an agent tool cannot claim the “user-stated” origin), and conflict detection ordered before deduplication (a negation flip can score up to 0.92 similarity, so dedup-first would silently delete it) [23]. A ledger-memory plugin keeps one progress ledger per project — injected in full at session start, merged by revision numbers so concurrent sessions cannot overwrite unseen entries — and preserves verbatim capsules of user text before context compaction [24].</p>
+<p>The family is informative in both directions. Multiple uncoordinated implementations independently arriving at “tiers + bi-temporality + budgets + local zero-dependency” is <em>convergent corroboration</em> of our design stance — these properties are not our exclusive contribution. Yet their public descriptions share one consistent gap: none enforces <em>executable self-governance</em> — no per-task load accounting of retrieved shards, no adversarial regression audit of the memory system itself, no owner-approved budget gate on rules. That gap is precisely the differentiating claim of sections 4–6. Section 7 lists the concrete mechanisms we borrow from this ecosystem and where each lands in our tooling.</p>
+
+<h2>3　Requirements, Principles and Formal View</h2>
+
+<h3>3.1　Requirements</h3>
+<p>We derive six requirements from a persistent single-user assistant that performs irreversible operations on personal and institutional artifacts.</p>
+<ul>
+  <li><b>R1 — Provenance.</b> Every recalled item must be addressable to a file location; every load must be recorded against a task.</li>
+  <li><b>R2 — Temporal validity.</b> The store must answer both “what do we believe <em>now</em>?” and “what did we believe on date <em>t</em>?” without destroying prior content.</li>
+  <li><b>R3 — Bounded context.</b> Rules and resident identity must have hard, enforced size budgets; memory must be retrieved on demand, not flooded.</li>
+  <li><b>R4 — Rule governance.</b> Changes to normative rules require owner confirmation and a change log; the rule layer cannot silently grow.</li>
+  <li><b>R5 — Reliable write-back.</b> A task is not complete until lessons, facts, logs and closures are written; the check must be external to the model’s self-report.</li>
+  <li><b>R6 — Auditability &amp; rollback.</b> The system’s own health must be decided by script, not narration, and any change must be revertible.</li>
+</ul>
+
+<h3>3.2　Design principles</h3>
+<ol>
+  <li><b>Memory is files.</b> Source of truth is human-readable text with stable names — diffable, greppable, portable, and free of service dependencies.</li>
+  <li><b>Retrieve by routing, not by flooding.</b> A numbered index tells the agent where to look; content is loaded just in time and the chosen shards are declared.</li>
+  <li><b>Rules are governed, not remembered.</b> Standing rules live apart from memories, are budgeted, and need consent to change.</li>
+  <li><b>Invalidate, never delete.</b> Superseded beliefs keep their text; a validity window records when they stopped being true and what replaced them.</li>
+  <li><b>Write-back is part of completion.</b> The task loop ends with a write-back checklist; forgetting to persist is a failure state.</li>
+  <li><b>Audit with adversaries.</b> The most useful tests are those designed to make the system lie to itself.</li>
+</ol>
+
+<h3>3.3　Formal view</h3>
+<p>Let the memory be a tuple <span class="eq" style="display:inline; font-size:9.6pt;">M = (R, D, C, I, G)</span>: a rule set <em>R</em>, a document corpus <em>D</em> partitioned into stores, a capability set <em>C</em>, a routing index <em>I</em>, and governance constraints <em>G</em>. The index maps numbered shards <em>s<sub>k</sub></em> to locations: <em>I</em>: k → (path, type, applicability, keywords, last_hit). A query <em>q</em> at as-of date <em>t</em> returns a ranked list <em>R(q,t) = ⟨s<sub>1</sub>,…,s<sub>m</sub>⟩</em>; the load set <em>L</em> of a task is the set of shard IDs declared in its log.</p>
+<p>Each bi-temporal document <em>d</em> carries <em>vf</em> (valid_from), <em>vt</em> (valid_to), <em>ra</em> (recorded_at), <em>ia</em> (invalidated_at), <em>sb</em> (superseded_by). Its state at date <em>t</em> is:</p>
+<div class="eq">state(d,t) = INVALID if ia ≤ t; EXPIRED if vt &lt; t; NOT-YET-VALID if vf &gt; t; UNRECORDED if ra &gt; t; otherwise VALID.<span class="tag">(1)</span></div>
+<p>Governance <em>G</em> is a set of machine-checkable predicates, among them |R| ≤ 145 lines ∧ bytes(R) ≤ 43,000; resident file <em>i</em> ≤ (lines<sub>i</sub>, bytes<sub>i</sub>); every shard on disk appears in <em>I</em> or is explicitly excluded (privacy); every task declares <em>L</em> with IDs drawn from <em>I</em>; and every document carrying a bi-temporal field satisfies the schema of §4.5. Section 5 describes the scripts that enforce <em>G</em>.</p>
+
+<h2>4　Architecture: Three Layers, Eight Stores</h2>
+
+<figure>
+<svg viewBox="0 0 760 306" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <!-- Layer 1 -->
+  <rect x="8" y="6" width="744" height="78" rx="7" fill="#eef3fb" stroke="#1f3b73" stroke-width="1.3"/>
+  <text x="20" y="25" font-size="12.5" font-weight="700" fill="#16306b">LAYER 1 · Rules — normative, budgeted, owner-approved (not memory)</text>
+  <rect x="20" y="34" width="222" height="42" rx="5" fill="#fff" stroke="#8fa8d4"/>
+  <text x="28" y="50" font-size="10.6" font-weight="700" fill="#111">Discipline</text>
+  <text x="28" y="65" font-size="9.2" fill="#475569">AGENTS.md 144/145 lines · 42,969/43,000 B</text>
+  <rect x="252" y="34" width="238" height="42" rx="5" fill="#fff" stroke="#8fa8d4"/>
+  <text x="260" y="50" font-size="10.6" font-weight="700" fill="#111">Routing index (I)</text>
+  <text x="260" y="65" font-size="9.2" fill="#475569">226 numbered shards · 6 types · load accounting</text>
+  <rect x="500" y="34" width="236" height="42" rx="5" fill="#fff" stroke="#8fa8d4"/>
+  <text x="508" y="50" font-size="10.6" font-weight="700" fill="#111">Tools &amp; templates</text>
+  <text x="508" y="65" font-size="9.2" fill="#475569">64 scripts · validator, audit, health check</text>
+  <!-- Layer 2 -->
+  <rect x="8" y="94" width="744" height="100" rx="7" fill="#eff7f2" stroke="#1b6b4a" stroke-width="1.3"/>
+  <text x="20" y="113" font-size="12.5" font-weight="700" fill="#14532d">LAYER 2 · Sedimentation — descriptive memory, retrieved on demand, never deleted</text>
+  <rect x="20" y="122" width="170" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="28" y="138" font-size="10.6" font-weight="700" fill="#111">Knowledge</text>
+  <text x="28" y="153" font-size="9.2" fill="#475569">semantic facts · 2,987 files</text>
+  <text x="28" y="167" font-size="9.2" fill="#475569">167.39 MB · navigation-indexed</text>
+  <rect x="200" y="122" width="170" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="208" y="138" font-size="10.6" font-weight="700" fill="#111">Experience</text>
+  <text x="208" y="153" font-size="9.2" fill="#475569">procedural lessons · 62 files</text>
+  <text x="208" y="167" font-size="9.2" fill="#475569">0.76 MB · line budgets</text>
+  <rect x="380" y="122" width="170" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="388" y="138" font-size="10.6" font-weight="700" fill="#111">Project</text>
+  <text x="388" y="153" font-size="9.2" fill="#475569">artifacts · 196,790 files</text>
+  <text x="388" y="167" font-size="9.2" fill="#475569">22,187.42 MB · 28 projects</text>
+  <rect x="560" y="122" width="176" height="62" rx="5" fill="#fff" stroke="#8fbfa3"/>
+  <text x="568" y="138" font-size="10.6" font-weight="700" fill="#111">Memory</text>
+  <text x="568" y="153" font-size="9.2" fill="#475569">autobiography · 478 files</text>
+  <text x="568" y="167" font-size="9.2" fill="#475569">84.14 MB · 5 residents + logs</text>
+  <!-- Layer 3 -->
+  <rect x="8" y="200" width="744" height="78" rx="7" fill="#fbf4e8" stroke="#a05a12" stroke-width="1.3"/>
+  <text x="20" y="219" font-size="12.5" font-weight="700" fill="#7c3d0a">LAYER 3 · Capability — procedures, roles and affordances (loaded when needed)</text>
+  <rect x="20" y="228" width="238" height="42" rx="5" fill="#fff" stroke="#d0aa7a"/>
+  <text x="28" y="244" font-size="10.6" font-weight="700" fill="#111">Experts — role packs</text>
+  <text x="28" y="259" font-size="9.2" fill="#475569">12 packs · 497 files · 58 role cards</text>
+  <rect x="268" y="228" width="238" height="42" rx="5" fill="#fff" stroke="#d0aa7a"/>
+  <text x="276" y="244" font-size="10.6" font-weight="700" fill="#111">Skills — SKILL.md SOPs</text>
+  <text x="276" y="259" font-size="9.2" fill="#475569">46 active · 469 files · trigger hints checked</text>
+  <rect x="516" y="228" width="220" height="42" rx="5" fill="#fff" stroke="#d0aa7a"/>
+  <text x="524" y="244" font-size="10.6" font-weight="700" fill="#111">Plugins — MCP / CLI</text>
+  <text x="524" y="259" font-size="9.2" fill="#475569">86 plugins · 12,424 files · 314.65 MB</text>
+  <text x="20" y="298" font-size="9.2" fill="#475569">Total (2026-12-17): 213,800 files · 22,804.31 MB — the rules layer (1.16 MB) is 0.005% of it: memory is retrieved, rules are read.</text>
+</svg>
+<figcaption><b>Figure 1.</b> The 3L8S architecture. Layer 1 holds normative, budgeted rules and the routing index; Layer 2 holds descriptive memory (4 stores); Layer 3 holds loadable capabilities (3 stores). Store counts and sizes are the measured values of Table 1; the rules layer is three orders of magnitude smaller than the corpus it governs — the point of routing is to never load it wholesale.</figcaption>
+</figure>
+
+<h3>4.1　Layer 1 — Rules (discipline, routing, tooling)</h3>
+<p>The rule file (<code>AGENTS.md</code>) is deliberately tiny: 144 lines, 42,969 bytes against a hard budget of 145 lines and 43,000 bytes. It encodes ten numbered iron rules (R-IRON-1…10), a routing table that points from task types to experience files/ skills, and a map of the repository. Two gates protect it: the line gate and the byte gate; a byte-exact mirror is kept for a second tool, and any change must be confirmed by the owner and appended to a change log. We treat it as <em>law</em>, not memory: it is not recalled, it is obeyed; it is not summarised, it is verified. Its front-matter carries <code>lineBudget</code>, <code>byteBudget</code>, <code>owner</code>, <code>lastReviewed</code>.</p>
+<p>The routing index is the only directory the agent is allowed to consult when it does not know where something is. It has 226 rows across six prefixes — general rules (GEN, 14), experience (EXP, 55), skills (SKL, 62), knowledge (KB, 26), project ledger (PRJ, 25), regression cases (REG, 44) — each with path, type, applicability, keywords and last-hit date. A mechanical checker verifies every shard on disk is registered (or explicitly excluded as private) and every registered path resolves: at measurement, 0 unregistered, 0 dead paths, while 1,386 private/topic documents are excluded and counted aloud.</p>
+
+<h3>4.2　Resident layer (always injected) and its budgets</h3>
+<p>Five small files are injected into every session automatically: the persistent rule digest, the user profile, the assistant identity, a persona/values file and a state file. To stop silent context inflation — a real risk for file-native assistants — each has its own line and byte limit with a one-line purpose, and the review script checks all five individually (Table 2). MEMORY.md also carries the constitutional sentence that points to <code>AGENTS.md</code>: the most fragile single point in the whole design, because if that pointer disappears the rules become unreachable, which is why it is itself covered by the same review.</p>
+
+<table>
+  <caption><b>Table 2.</b> Resident context: five auto-injected files, measured usage vs. enforced limits. Unlike systems that budget only one “memory” block, every resident file is capped in lines and bytes; a per-file manifest is the single source of truth (checked by review.sh §2).</caption>
+  <thead><tr><th>Resident file</th><th>Purpose</th><th class="r">Lines (used / limit)</th><th class="r">Bytes (used / limit)</th></tr></thead>
+  <tbody>
+    <tr><td><code>MEMORY.md</code></td><td>sole always-injected rule digest: iron rules + routing + pointers</td><td class="r">48 / 48</td><td class="r">9,165 / 9,500</td></tr>
+    <tr><td><code>USER.md</code></td><td>who the user is: role, constraints, preferences, interests</td><td class="r">57 / 60</td><td class="r">3,775 / 4,200</td></tr>
+    <tr><td><code>IDENTITY.md</code></td><td>who the assistant is: name, stance, working mode, memory pointer</td><td class="r">12 / 16</td><td class="r">1,169 / 1,400</td></tr>
+    <tr><td><code>SOUL.md</code></td><td>values, boundaries, voice</td><td class="r">40 / 44</td><td class="r">1,933 / 2,200</td></tr>
+    <tr><td><code>workspace-state.json</code></td><td>machine-readable session state metadata</td><td class="r">7 / 12</td><td class="r">190 / 600</td></tr>
+  </tbody>
+</table>
+
+<h3>4.3　Layers 2–3 — Sedimentation and Capability</h3>
+<p>Layer 2 has four stores with distinct lifetimes and access patterns. <em>Knowledge</em> holds facts and definitions; it is indexed by a hand-maintained navigation file and a machine-readable catalogue of 21,080 rows. <em>Experience</em> holds lessons learned from failures and decisions, one file per topic, each with a declared line budget. <em>Project</em> holds the artifacts produced by work sessions plus a ledger of 29 entries (source path, domain, status), so “where is the thing we built?” is answerable without searching the filesystem. <em>Memory</em> holds both the five resident files and the per-session append-only daily logs (one file per session per day).</p>
+<p>Layer 3 packages reusable doing: 12 expert packs (role cards + playbooks), 46 active skills (<code>SKILL.md</code> with trigger hints, validated so that a skill whose description omits “when to use” is flagged), and 86 installed plugins (MCP connectors, CLIs, packages) catalogued by what each does and how to restore it. Capabilities do not live in the context window; only their names and one-line descriptions do, and the body is loaded on match (the progressive-disclosure pattern of [14]).</p>
+
+<figure>
+<svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1f3b73"/></marker>
+    <marker id="ar2r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b91c1c"/></marker>
+  </defs>
+  <g>
+    <rect x="6" y="10" width="132" height="80" rx="6" fill="#eef3fb" stroke="#1f3b73"/>
+    <text x="14" y="28" font-size="10.8" font-weight="700" fill="#16306b">1 · WAKE</text>
+    <text x="14" y="44" font-size="9.2" fill="#334155">Inject resident 5</text>
+    <text x="14" y="58" font-size="9.2" fill="#334155">+ rule digest pointer</text>
+    <text x="14" y="72" font-size="9.2" fill="#334155">(bounded: Table 2)</text>
+
+    <rect x="150" y="10" width="132" height="80" rx="6" fill="#eef3fb" stroke="#1f3b73"/>
+    <text x="158" y="28" font-size="10.8" font-weight="700" fill="#16306b">2 · ROUTE</text>
+    <text x="158" y="44" font-size="9.2" fill="#334155">Read index rows;</text>
+    <text x="158" y="58" font-size="9.2" fill="#334155">declare shard IDs</text>
+    <text x="158" y="72" font-size="9.2" fill="#334155">→ [ROUTE] log</text>
+
+    <rect x="294" y="10" width="132" height="80" rx="6" fill="#eff7f2" stroke="#1b6b4a"/>
+    <text x="302" y="28" font-size="10.8" font-weight="700" fill="#14532d">3 · RETRIEVE</text>
+    <text x="302" y="44" font-size="9.2" fill="#334155">Load only declared</text>
+    <text x="302" y="58" font-size="9.2" fill="#334155">shards; bigram scorer</text>
+    <text x="302" y="72" font-size="9.2" fill="#334155">/ FTS5 / lexicon</text>
+
+    <rect x="438" y="10" width="132" height="80" rx="6" fill="#eff7f2" stroke="#1b6b4a"/>
+    <text x="446" y="28" font-size="10.8" font-weight="700" fill="#14532d">4 · ACT + VERIFY</text>
+    <text x="446" y="44" font-size="9.2" fill="#334155">Do the task; run</text>
+    <text x="446" y="58" font-size="9.2" fill="#334155">gates; never trust</text>
+    <text x="446" y="72" font-size="9.2" fill="#334155">self-report</text>
+
+    <rect x="582" y="10" width="172" height="80" rx="6" fill="#fbf4e8" stroke="#a05a12"/>
+    <text x="590" y="28" font-size="10.8" font-weight="700" fill="#7c3d0a">5 · WRITE BACK</text>
+    <text x="590" y="44" font-size="9.2" fill="#334155">4 outputs: fact / lesson /</text>
+    <text x="590" y="58" font-size="9.2" fill="#334155">tool / log → [ROUTE-END];</text>
+    <text x="590" y="72" font-size="9.2" fill="#334155">daily log file on disk</text>
+  </g>
+  <line x1="138" y1="50" x2="148" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <line x1="282" y1="50" x2="292" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <line x1="426" y1="50" x2="436" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <line x1="570" y1="50" x2="580" y2="50" stroke="#1f3b73" stroke-width="1.5" marker-end="url(#ar2)"/>
+  <!-- audit box -->
+  <rect x="6" y="108" width="748" height="84" rx="6" fill="#fdf2f2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="18" y="127" font-size="10.6" font-weight="700" fill="#7f1d1d">6 · AUDIT (external to the model): load claims checked against the 226-shard index (343 tasks) · 44 regression cases ·</text>
+  <text x="18" y="142" font-size="10" font-weight="700" fill="#7f1d1d">red team / output audit / 9-dim rubric + L1–L8 scorecard · 63 git snapshots</text>
+  <text x="18" y="160" font-size="9" fill="#475569">Caught failures become numbered actions (ACT) and new regression cases (REG): a false green must become a permanent test.</text>
+  <text x="18" y="176" font-size="9" fill="#475569">A rule that no script reads is flagged as decorative — give it a reader or delete it. Tests must turn red under mutation.</text>
+  <!-- arrows feedback -->
+  <line x1="704" y1="108" x2="704" y2="94" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#ar2r)"/>
+  <line x1="72" y1="90" x2="72" y2="106" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#ar2r)"/>
+  <text x="82" y="102" font-size="8.6" fill="#7f1d1d">failures feed back</text>
+  <!-- bottom notes -->
+  <text x="8" y="212" font-size="9.2" fill="#475569">Completion is external: a task closes only when every [ROUTE] has a [ROUTE-END] and the session daily log exists.</text>
+  <text x="8" y="228" font-size="9.2" fill="#475569">Write-back checklist: fact → knowledge + index row; lesson → experience file; procedure/tool → skill or tool; state → log.</text>
+  <text x="8" y="244" font-size="9.2" fill="#475569">No auto-write: the trigger (write-back checklist script) lists what is missing and exits 1; a human or responsible agent still writes the files.</text>
+  <text x="8" y="268" font-size="8.8" fill="#94a3b8">Source: write-back checklist script · review script · route log · measured 2026-12-18.</text>
+</svg>
+<figcaption><b>Figure 2.</b> The task memory lifecycle and its external audit loop. Steps 1–5 are what a typical agent does; step 6 is the governance delta: load claims are validated against the index, write-back is checked from disk, and every caught failure becomes a regression case.</figcaption>
+</figure>
+
+<h3>4.4　Write-back as a completion condition</h3>
+<p>Each task executes a fixed closing checklist: (i) a daily log entry under <code>.workbuddy/memory/YYYY-MM-DD.md</code>; (ii) four-way placement of new knowledge — fact into knowledge (plus a new index row), lesson into the relevant experience file (plus its budget), procedure/tool into skills or the tools directory, state into the log; (iii) a <code>[ROUTE-END]</code> record naming the final shard IDs; (iv) if normative text changed, an owner confirmation and a change-log entry. To catch omission, an external trigger (the <code>write-back checklist script</code>) reads the route log and the filesystem and reports any open task or missing daily log with exit code 1; it deliberately does not write anything. This mirrors the “memory flush” idea of file-native agents [16], but keeps the write itself a deliberate act rather than an automatic summary — a trade-off we defend in §7.</p>
+
+<h3>4.5　Bi-temporal invalidation: two clocks, no deletion</h3>
+<p>When a belief is falsified, the text stays. Two mechanisms coexist: a line-level marker at the top of the contradicted paragraph (<code>⛔ INVALIDATED: YYYY-MM-DD → see &lt;target&gt;</code>) for humans, and optional front-matter fields for machines: <code>valid_from / valid_to</code> (when the fact was true in the world — event time) and <code>recorded_at / invalidated_at</code> (when the store recorded it and when the store judged it dead — record time), plus <code>superseded_by</code> and the existing <code>supersedes</code>. The state function is Eq. (1). “Field-first, line-compatible” is the operating rule: documents with fields are evaluated by fields; documents with only a marker stay valid at the section level; a document carrying both must agree (the checker compares <code>superseded_by</code> with the marker target and fails on mismatch).</p>
+
+<figure>
+<svg viewBox="0 0 760 188" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#16306b"/></marker></defs>
+  <text x="10" y="18" font-size="11.6" font-weight="700" fill="#16306b">Event time (validity in the world)</text>
+  <line x1="190" y1="34" x2="744" y2="34" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="285" y="20" width="320" height="20" rx="4" fill="#c7d6f8" stroke="#1f3b73"/>
+  <text x="296" y="34" font-size="10" fill="#16306b">valid_from 2026-10-26 ─────── valid_to 2026-12-17</text>
+  <text x="10" y="76" font-size="11.6" font-weight="700" fill="#16306b">Record time (what the store knew, and when)</text>
+  <line x1="190" y1="96" x2="744" y2="96" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="285" y="82" width="452" height="20" rx="4" fill="#e6efe8" stroke="#1b6b4a"/>
+  <text x="296" y="96" font-size="10" fill="#14532d">recorded_at 2026-10-26 ─────────────── invalidated_at 2026-12-17</text>
+  <line x1="606" y1="102" x2="606" y2="120" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <text x="392" y="118" font-size="9.6" fill="#7f1d1d">superseded_by → new entry (still on disk)</text>
+  <circle cx="380" cy="34" r="3.4" fill="#1f3b73"/><text x="232" y="62" font-size="9.6" fill="#334155">as-of 2026-11-15: valid</text>
+  <circle cx="560" cy="34" r="3.4" fill="#1f3b73"/><text x="462" y="62" font-size="9.6" fill="#334155">as-of 2026-12-10: valid</text>
+  <circle cx="700" cy="34" r="3.6" fill="#b91c1c"/><text x="632" y="16" font-size="9.6" fill="#7f1d1d">as-of 2026-12-18: invalid</text>
+  <text x="10" y="146" font-size="9.8" fill="#475569">Rule: invalidated_at must name a superseded_by that exists on disk (no dangling invalidation); valid_from ≤ valid_to; deletion is</text>
+  <text x="10" y="161" font-size="9.8" fill="#475569">forbidden — “what did we believe on date t?” stays answerable forever, and a field entry must agree with its ⛔ marker line.</text>
+  <text x="10" y="181" font-size="8.8" fill="#94a3b8">Inspiration: bi-temporal fact edges in Zep/Graphiti [9]; realised here as document fields + a human-readable marker line.</text>
+</svg>
+<figcaption><b>Figure 3.</b> Bi-temporal invalidation. Validity-time and record-time are separate axes; a query with <code>--asof</code> returns entries whose state is valid at that date. Superseded entries are never deleted: a probe at 2026-12-18 shows the expired pilot entry (valid_to 2027-12-17) disappearing from the “currently valid” list while remaining available in <code>--all</code>.</figcaption>
+</figure>
+
+<h3>4.6　Retrieval stack</h3>
+<p>Retrieval has four stages, each deliberately simple and offline: (1) <em>Index routing</em> — the agent reads index rows (applicability + keywords) and declares chosen IDs; (2) <em>Feature scoring</em> — queries are turned into CJK character bigrams plus ASCII tokens, matched against a row’s keyword field (weight 2) and applicability field (weight 1), top-3 returned; (3) <em>Query expansion</em> — an optional lexicon maps colloquial phrases (“how do I prove the script will turn red” → mutation / false-green / counter-evidence) to retrieval terms, leaving the index untouched; (4) <em>FTS5</em> — all 226 rows are additionally available as a local SQLite FTS5 index (bigram-tokenized, BM25 ranking) that can be rebuilt in one command and verified for row equality. No embedding model or vector store is used: on a 226-shard corpus, lexical structures are sufficient, fully inspectable, and free.</p>
+
+<h2>5　Implementation and Governance Tooling</h2>
+<p>The system runs on a single macOS workstation on top of standard tools: Python 3 standard library, Bash, SQLite (FTS5), and Git. No daemon, database server or external memory API is required; the whole memory is a directory tree plus two Git repositories (63 snapshots at measurement). Table 1 lists what is stored; 64 executable scripts implement operation and governance.</p>
+
+<table>
+  <caption><b>Table 1.</b> Measured storage footprint of the eight stores (2026-12-17; 1 MB = 1,048,576 bytes). The corpus is dominated by project artifacts (97.3% of bytes); the knowledge that governs behaviour occupies less than 1.2 MB in the rules layer.</caption>
+  <thead><tr><th>Layer</th><th>Store</th><th>Content</th><th class="r">Files</th><th class="r">Size (MB)</th><th class="r">Share of bytes</th></tr></thead>
+  <tbody>
+    <tr><td>Rules</td><td>Discipline</td><td>AGENTS.md, routing index, change log, tooling scripts, templates</td><td class="r">93</td><td class="r">1.16</td><td class="r">0.01%</td></tr>
+    <tr><td rowspan="4">Sedimentation</td><td>Knowledge</td><td>facts, definitions, catalogs</td><td class="r">2,987</td><td class="r">167.39</td><td class="r">0.73%</td></tr>
+    <tr><td>Experience</td><td>lessons, playbooks per topic</td><td class="r">62</td><td class="r">0.76</td><td class="r">0.003%</td></tr>
+    <tr><td>Project</td><td>artifacts, published sites, ledger</td><td class="r">196,790</td><td class="r">22,187.42</td><td class="r">97.29%</td></tr>
+    <tr><td>Memory</td><td>resident 5 files + per-session daily logs</td><td class="r">478</td><td class="r">84.14</td><td class="r">0.37%</td></tr>
+    <tr><td rowspan="3">Capability</td><td>Experts</td><td>role packs, playbooks</td><td class="r">497</td><td class="r">8.00</td><td class="r">0.04%</td></tr>
+    <tr><td>Skills</td><td>SKILL.md procedures, scripts</td><td class="r">469</td><td class="r">40.80</td><td class="r">0.18%</td></tr>
+    <tr><td>Plugins</td><td>MCP / CLI / installed packages</td><td class="r">12,424</td><td class="r">314.65</td><td class="r">1.38%</td></tr>
+    <tr><td colspan="3"><b>Total</b> (layer totals: Rules 1.16 · Sedimentation 22,439.70 · Capability 363.45 MB)</td><td class="r"><b>213,800</b></td><td class="r"><b>22,804.31</b></td><td class="r"><b>100%</b></td></tr>
+  </tbody>
+</table>
+
+<h3>5.1　The governance toolchain</h3>
+<p>Ten small tools (plus the 16-section <code>review.sh</code>) turn the invariants of §3.3 into executable checks; all support <code>--selftest</code> with positive and negative fixtures, and all are read-only except snapshotting:</p>
+<ul>
+  <li><b>Shard index validator</b> — disk↔index reconciliation (unregistered shards, dead paths), exclusion counting, keyword-only rules.</li>
+  <li><b>Load-log validator</b> — parses <code>[ROUTE]</code>/<code>[ROUTE-END]</code> records, checks IDs against the index, rejects unknown IDs, duplicate task IDs, empty effective sets (strict mode), missing <code>considered_rejected</code> fields; optional “declared vs actually loaded” check.</li>
+  <li><b>Invalidation-window checker</b> — ⛔ markers, bi-temporal fields, <code>--asof</code> state, field↔marker consistency.</li>
+  <li><b>Regression runner</b> — 44 acceptance cases (REG-001…REG-044); 20 machine-checkable cases run as a smoke suite on every rule change; the rest are sampled monthly.</li>
+  <li><b>Evidence &amp; drift tools</b> — hit-recency decay candidates (list, never delete), skill-trigger hint check, 30-question benchmark runner, FTS index builder/checker, per-entry schema checker, monthly “sleep-time” proposal generator (duplicates, stale hits, unmarked stale entries, missing invalidation targets — proposals only), write-back trigger, and a 10-line one-screen health check (the review script, seven-store check, index check, decay, triggers, invalidation, load log, snapshot, FTS, benchmark).</li>
+  <li><b>Versioning &amp; rollback</b> — two Git repositories with allow-listed paths snapshot every upgrade; rollback commands are documented and tested; private corpora are excluded from the index and never committed.</li>
+</ul>
+
+<h3>5.2　Cost and privacy boundaries</h3>
+<p>Complete review takes seconds (all tools are local text processing); the heaviest operation is the benchmark and FTS rebuild, both under a second on 226 rows. Privacy is enforced structurally: personal notebooks and topic corpora are excluded from the index by prefix, the exclusion count is printed on every run (1,386 documents at measurement), and nothing leaves the machine without passing a three-gate pre-publish check (package → secret scan → execution test).</p>
+
+<h2>6　Evaluation</h2>
+
+<p>We ask four questions. <b>RQ1:</b> How well does the index-based retriever recover the right shard on realistic Chinese queries, and does it abstain when the answer is not in memory? <b>RQ2:</b> Does a lightweight query-expansion lexicon help, and does it generalise to unseen questions? <b>RQ3:</b> Does the governance layer actually detect failures that retrieval metrics cannot see? <b>RQ4:</b> What does the system look like in operation?</p>
+
+<h3>6.1　Benchmark design</h3>
+<p>We built a 30-question main set and, after freezing it, a 10-question held-out set from the same system’s stores. Each question has one or more expected shard IDs (any hit in top-3 counts) or is an <em>abstention</em> item whose answer is deliberately absent from memory. Three metrics are computed automatically: <b>recall@3</b> over answerable questions; <b>stale-free rate</b> = fraction of questions whose top-3 contains no retired shard (<code>skills-archive</code> entries stay registered but are marked retired); <b>fabrication rate</b> = fraction of abstention questions that receive any answer above the match threshold. The held-out set was written to test lexical paraphrases of the expansion lexicon as well as fresh phrasings. All scoring code and question sets are local and deterministic.</p>
+
+<table>
+  <caption><b>Table 3.</b> Retrieval results. Main set: 27 answerable + 3 abstention; held-out: 9 answerable + 1 abstention. Baseline uses bigram+token scoring on index rows; “+lexicon” applies the 9-entry query-expansion dictionary at query time only (index unchanged).</caption>
+  <thead><tr><th>Split</th><th>Setting</th><th class="r">recall@3</th><th class="r">stale-free</th><th class="r">fabrication</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2">Main (30)</td><td>Baseline</td><td class="r">88.9% (24/27)</td><td class="r">100.0% (30/30)</td><td class="r">0.0% (0/3)</td></tr>
+    <tr><td>+ lexicon</td><td class="r">100.0% (27/27)</td><td class="r">100.0% (30/30)</td><td class="r">0.0% (0/3)</td></tr>
+    <tr><td rowspan="2">Held-out (10)</td><td>Baseline</td><td class="r">66.7% (6/9)</td><td class="r">90.0% (9/10)</td><td class="r">0.0% (0/1)</td></tr>
+    <tr><td>+ lexicon</td><td class="r">100.0% (9/9)</td><td class="r">90.0% (9/10)</td><td class="r">0.0% (0/1)</td></tr>
+  </tbody>
+</table>
+
+<figure>
+<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <line x1="62" y1="152" x2="744" y2="152" stroke="#94a3b8"/>
+  <line x1="62" y1="20" x2="62" y2="152" stroke="#94a3b8"/>
+  <text x="30" y="26" font-size="9.4" fill="#475569">100</text><line x1="57" y1="22" x2="744" y2="22" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="36" y="68" font-size="9.4" fill="#475569">75</text><line x1="57" y1="64" x2="744" y2="64" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="36" y="110" font-size="9.4" fill="#475569">50</text><line x1="57" y1="106" x2="744" y2="106" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="36" y="152" font-size="9.4" fill="#475569">25</text><line x1="57" y1="144" x2="744" y2="144" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <rect x="118" y="37" width="92" height="115" fill="#94a9cf"/>
+  <text x="164" y="31" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">88.9</text>
+  <rect x="224" y="22" width="92" height="130" fill="#1f3b73"/>
+  <text x="270" y="16" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">100</text>
+  <rect x="446" y="65" width="92" height="87" fill="#94a9cf"/>
+  <text x="492" y="59" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">66.7</text>
+  <rect x="552" y="22" width="92" height="130" fill="#1f3b73"/>
+  <text x="598" y="16" font-size="10.8" text-anchor="middle" fill="#16306b" font-weight="700">100</text>
+  <text x="217" y="171" font-size="10.6" text-anchor="middle" fill="#111">Main set (n=30)</text>
+  <text x="545" y="171" font-size="10.6" text-anchor="middle" fill="#111">Held-out set (n=10)</text>
+  <rect x="118" y="182" width="11" height="9" fill="#94a9cf"/><text x="134" y="190" font-size="9.6" fill="#334155">baseline scorer</text>
+  <rect x="256" y="182" width="11" height="9" fill="#1f3b73"/><text x="272" y="190" font-size="9.6" fill="#334155">+ lexicon (query-only expansion)</text>
+  <text x="640" y="190" font-size="9.2" fill="#94a3b8">recall@3, %</text>
+</svg>
+<figcaption><b>Figure 4.</b> Recall@3 before and after query-only expansion. The lexicon is 9 entries written for three colloquial misses in the main set; its lift on the held-out paraphrases (H01–H03) is encouraging but is not independent evidence — see Threats to Validity (§8).</figcaption>
+</figure>
+
+<h3>6.2　RQ1–RQ2: results and analysis</h3>
+<p>On the main set, the baseline misses exactly three questions (Q03, Q07, Q10): each asks colloquially about a topic whose index row uses different vocabulary (“<em>how do I confirm a big page-structure change didn’t break old behaviour</em>” vs. keywords front-end / refactoring / regression-injury). The miss pattern is systematic rather than random: lexical overlap, not semantic understanding, is the bottleneck — consistent with the system’s design assumption that the agent is a strong reasoner and the job of memory is to route, not to infer.</p>
+<p>Applying a 9-entry lexicon at query time lifts both splits to 100% recall@3 while leaving stale-free and fabrication unchanged; an FTS5 spot-check confirms the same queries rank the intended shards first or second (e.g., EXP-26 rank 1 at BM25 22.10; EXP-07 rank 2 at 17.18; EXP-40 rank 3 at 12.44). The lexicon only rewrites the query; the index is untouched, so a failed expansion cannot poison memory.</p>
+<p>Two negative findings matter as much as the positive one. First, the lexicon was authored after seeing the three misses; the held-out gain shows it applies to paraphrases, not that it generalises to new vocabulary — this is why §8 labels it a proof of concept. Second, <b>stale-free retrieval is 90% on held-out</b>: H07’s top-3 includes retired shard SKL-03 (“write a report”), which still occupies an index row because retired entries are marked, not removed. Query expansion does not fix this, and it should not be papered over: the index needs a retrieval-time filter for retired rows, listed as future work.</p>
+<p>Abstention behaves uniformly: 0% fabrication on all splits, including before expansion — with 1,386 private/topic documents excluded and 226 public shards indexed, three off-topic questions (“weather”, “recipe”, “Schrödinger equation”) return no hit above threshold.</p>
+
+<h3>6.3　RQ3: what the audit loop catches (case study)</h3>
+<p>On 2026-12-17 the system was audited twice by three parallel auditors (red team, output auditor, numeric scorer) under a pre-registered rubric. The second audit followed the remediation of the first. Both rounds returned concrete findings: <b>14 red-team defects (3 P0, 11 P1) and 14 output-audit deviations</b>, all with reproducible inputs; the numeric scorer recorded 83.0/100 (+4.4) then 82.0/100 (−1.0, due to one newly introduced heading inconsistency). Table 4 summarizes the failure families, each of which was invisible to the retrieval benchmark.</p>
+
+<table class="breakok">
+  <caption><b>Table 4.</b> Governance failure modes found by live adversarial audits (2026-12-17), all on the governance layer rather than retrieval, with the permanent check added after remediation.</caption>
+  <thead><tr><th>Failure mode</th><th>Instance (reproducible)</th><th>Severity / round</th><th>Permanent remediation</th></tr></thead>
+  <tbody>
+    <tr><td><b>Empty-set acceptance</b> (false green)</td><td>A field-normalization pass changed <code>loaded</code>→<code>loaded_note</code>, so 5 task records had an <em>empty</em> effective shard set yet passed validation as “format-compliant”.</td><td>P0 / R1</td><td>Validator now fails strict tasks with empty effective sets, warns on legacy ones; 5 records back-filled via <code>[ROUTE-FIX]</code> referencing original prose.</td></tr>
+    <tr><td><b>Fabricated provenance</b></td><td>A batch back-fill mapped 8 legacy Chinese-loaded entries to wrong or invented shard IDs (e.g., a <code>github.io</code> mention → “github skill”; <code>xuequ</code> → a references file rather than the skill).</td><td>P0 ×2 / R2</td><td>Wrong mappings removed; rule “mapping must be grounded in the original text; same token maps consistently”; regression REG-044.</td></tr>
+    <tr><td><b>Evidence override</b></td><td>Adding a <code>[ROUTE-FIX]</code> line silently replaced the task’s declared <code>[ROUTE-END]</code> evidence instead of being unioned with it (the exact mechanism used to make empty sets pass).</td><td>P1 / R2</td><td>Effective set = FIX ∪ compliant final IDs; fixture asserts all three IDs survive.</td></tr>
+    <tr><td><b>Over-broad criterion</b> (criterion false green)</td><td>The “when-to-use” lint matched single characters (e.g., “need”, “when”, “user”), reporting only 1 missing hint among 46 skills when 5 were actually missing.</td><td>P1 / R1</td><td>Regex narrowed; a “nice-sounding but hintless” negative fixture added; a “always pass” mutant now fails selftest.</td></tr>
+    <tr><td><b>Silent mis-bucketing</b></td><td>Date parser required a pure <code>YYYY-MM-DD</code> cell; 3 rows with trailing notes fell into “never hit”, inflating the decay list and hiding recent hits.</td><td>P1 / R1</td><td>Prefix-date parsing; type filter so that only hit-bearing types count as never-hit; assertions in selftest.</td></tr>
+    <tr><td><b>Decorative rule / stale display</b></td><td>A newly written “invalidation window” format was read by no script; a “D3” score drop came from a heading saying “four rules” with five listed; resident-file count said 6 on disk with 5 present.</td><td>P1 / R1–R2</td><td>Every new rule needs a reader (the <code>invalidation-window checker</code>); heading fixed; normative doc corrected to 5 and mirrored file synced.</td></tr>
+  </tbody>
+</table>
+
+<p>Three observations follow. <b>(a) The most dangerous failures are successes.</b> Every P0 above produced a “green” result in some gate; only adversarial reproduction with crafted inputs exposed them. <b>(b) Governance must be executable to exist.</b> One finding was literally “rule written, nobody reads it”; treating script-readability as a definition of a rule (not a nice-to-have) is what removed the decoration. <b>(c) Detection is cheap when write-back is honest.</b> Because every audit finding was appended to a test suite (REG-043, REG-044) and a regression runner, the same class cannot regress silently: the audit’s output is a permanent asset, not a memo.</p>
+
+<h3>6.4　RQ4: operational picture</h3>
+<p>At the time of writing (2026-12-18) the load log contains <b>343 tasks</b> and grows by a few per day; the strict format validator reports one fresh entry with non-ID tokens and 28 legacy entries with free-text loads kept as warnings rather than failures after a deliberate decision not to fabricate IDs. The 44 regression cases, 10 one-screen health rows, the 226-shard index with zero unregistered shards and zero dead paths, and 63 snapshots indicate that the system is maintained continuously rather than documented once. Over the two audit rounds, the scorecard records a 9-dimension score of 83.0 (vs. 78.6 the previous week) and a first L1–L8 leadership baseline of 16/32 whose sub-scores describe the design honestly: governance &amp; auditability 4/4 (L5, strongest), layering 3/4 (L1) and standards/portability 3/4 (L7), evaluation &amp; regression 2/4 (L6), and 1/4 each on automated write-back (L2), retrieval (L3), temporal/conflict handling (L4) and scale/multi-client support (L8) — i.e., the paper’s architectural claims sit where the self-assessment is strongest, and automation/retrieval maturity is where the work remains.</p>
+
+<h2>7　Discussion and Lessons</h2>
+<p><b>Separate law from memory.</b> Most memory systems conflate “what we know” with “how the agent must behave”. Doing so makes rules grow unboundedly inside prompts, makes them unfalsifiable, and leaves no owner. A tiny, budgeted, owner-approved rule file plus a pointer from the always-injected digest turns rules into an audited constitution and keeps memory purely descriptive.</p>
+<p><b>Auditability forces modesty.</b> Writing this system forced a style of claim we recommend: no “the system remembers” without a log line; no “rule” without a script that reads it; no “pass” from an empty check. The three P0s of Table 4 each occur when a check is permitted to succeed without evidence. The general anti-pattern is <em>vacuity</em>: a verifier whose pass condition is trivially satisfiable. Our response—non-empty evidence sets must hold; unverifiable items may not be reported as verified; and every criterion must have a mutant that turns it red—transfers to any agent stack built on self-reported state.</p>
+<p><b>No auto-write is a feature for personal memory.</b> Auto-generated summaries are efficient but opaque; a wrong summary propagates. Our write-back is a checklist that fails loudly until done, a deliberate inversion of the “memory flush” automation trend [16]. For a single trusted user who needs error accountability, the human-in-the-loop cost is small; for high-throughput multi-user deployments our design would be too slow, and would need typed write-back agents with review queues.</p>
+<p><b>Bi-temporality is cheap if you keep text.</b> Graphiti stores validity on graph edges [9]; we store it in YAML-like front-matter of markdown files and mirror it with a ⛔ line. The former enables graph queries; the latter keeps every fact diffable and readable by the very agent that must obey it. Both answer “now” versus “then”; only one needs a database.</p>
+<p><b>The plugin ecosystem gave us six borrowable mechanisms; each is tied to a landing point.</b> The DSH memory plugins [20–24] independently validate most of our stance and expose capabilities we have not yet shipped. Five are on the near-term roadmap, each bound to a concrete change in our tooling. (B1) Add a <em>belief</em> retrieval stance over the existing bi-temporal fields (“what did the system believe on date <em>t</em>”, filtered by <em>ra/ia</em> rather than <em>vf/vt</em>), turning section 9’s “prove what it believed when” from a slogan into a callable view — landing as an <code>--asof-belief</code> view in the bi-temporal checker <code>invalidation_check</code> (Appendix B). (B2) Separate content source from write channel (<code>origin</code> pinned in code; a lower-authority write may not override a higher one), which directly closes the “fabricated provenance” failure family of Table 4 — landing as an <code>origin</code> field in the Appendix A.2 header, validated by <code>entry_schema_check</code>. (B3) Detect conflicts before deduplication at write-back time (a negation flip can reach 0.92 similarity; dedup-first deletes it), adding “conflicts are never silent” beside “invalidation never deletes”. (B4) Replace the binary “never-hit” decay with per-entry helpful/harmful counters plus power-law decay, upgrading routing quality from “was it hit” to “was it useful after being hit”, targeting the L3/L6 gaps — landing as counter fields in index rows, folded into the FTS/BM25 scorer weights (Appendix B). (B5) When injection exceeds the resident budget, report “N more entries omitted by budget” instead of truncating silently, because silent truncation is one face of the vacuity anti-pattern named above. All five are small-schema, low-regression-risk changes. A sixth (B6) — verbatim capsules before compaction and revision-number merge for concurrent writers [24] — collides with our single-writer assumption (section 8), is route-level, and is deliberately listed as future work rather than adopted; treating a mechanism that contradicts your own premise as a to-be-tested item is itself governance.</p>
+
+<h2>8　Threats to Validity and Ethics</h2>
+<p><b>Internal validity.</b> The benchmark is self-authored (30 + 10 questions, one domain, Chinese), and the expansion lexicon was written after inspecting the three misses; the held-out gain shows robustness to paraphrase, not to vocabulary shift. No statistical tests are meaningful at n=40; scores should be read as engineering telemetry, not as population estimates. The numeric 9-dimension rubric and L1–L8 scorecard are self-assessment instruments; although a separate scorer agent fills them from evidence lines, they are not independent external evaluation.</p>
+<p><b>External validity.</b> One user, one workstation, one language pair, one high-stakes personal workflow. Results may not transfer to multi-user systems with concurrent writers (our single-writer assumption is what makes file-level governance practical), to latency-sensitive settings, or to memory stores orders of magnitude larger (where vector or graph indexes earn their keep). We did not run LoCoMo [11] or LongMemEval [12] or head-to-head baselines against Mem0/Letta/Zep; this is the main gap between this report and a benchmark paper, listed as the first next experiment. Contemporaneous community plugins [20–24] independently converge on tiers, bi-temporality and budgets, which shows these mechanisms are not specific to our design; correspondingly, our contribution must be read narrowly as the <em>executable governance discipline around the files</em> (load accounting, owner-approved budget gates, adversarial regression audit), not any single mechanism. We also did not benchmark against these plugins — most publish no evaluation — which is a comparison to add after the borrowed items of section 7 are implemented.</p>
+<p><b>Construct validity.</b> recall@3 of shard identifiers is a proxy for retrieval quality, not end-task success; a retrieved shard can still be misread. The 44-case regression suite checks invariants, not usefulness. The audit findings were produced by the same agent family that built the system; an outside auditor might find more.</p>
+<p><b>Ethics and privacy.</b> The memory contains personal and institutional information; the published version reports only aggregate counts, never contents. The index excludes private notebooks and topic corpora by prefix and the exclusion is printed. No data is released with this report. The broader question—whether a persistent memory of a person’s work should be held by a model provider—is exactly why this design is local, file-based, exportable and deletable by hand.</p>
+
+<h2>9　Conclusion</h2>
+<p>We described 3L8S, a file-native memory system for persistent single-user agents whose distinguishing claim is not recall but <em>governance</em>: budgeted law, numbered and accounted retrieval, mandatory write-back, bi-temporal invalidation without deletion, and an adversarial audit loop with executable criteria. Measurements on a small but honest two-split benchmark show high lexical recall that is bounded precisely where the design predicts — colloquial vocabulary on the way in, and retired shards still in the index — while fabricated answers remain at zero. Two rounds of adversarial audit found three P0 “false-green” failures that no retrieval metric would have noticed, and all three became permanent regression tests. The wider lesson is methodological: an agent’s memory should be evaluated not only on what it remembers, but on whether one can prove what it believed, when, and why it changed its mind.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>T. R. Sumers, S. Yao, K. Narasimhan, T. L. Griffiths. <i>Cognitive Architectures for Language Agents</i>. TMLR, 2024. arXiv:2309.02427.</li>
+  <li>C. Packer, S. Wooders, K. Lin, V. Fang, S. G. Patil, I. Stoica, J. E. Gonzalez. <i>MemGPT: Towards LLMs as Operating Systems</i>. arXiv:2310.08560, 2023.</li>
+  <li>J. S. Park, J. C. O’Brien, C. J. Cai, M. R. Morris, P. Liang, M. S. Bernstein. <i>Generative Agents: Interactive Simulacra of Human Behavior</i>. UIST 2023. arXiv:2304.03442.</li>
+  <li>N. Shinn, F. Cassano, A. Gopinath, K. Narasimhan, S. Yao. <i>Reflexion: Language Agents with Verbal Reinforcement Learning</i>. NeurIPS 2023. arXiv:2303.11366.</li>
+  <li>G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, A. Anandkumar. <i>Voyager: An Open-Ended Embodied Agent with Large Language Models</i>. arXiv:2305.16291, 2023.</li>
+  <li>A. Zhao, D. Huang, Q. Xu, M. Lin, Y.-J. Liu, G. Huang. <i>ExPeL: LLM Agents Are Experiential Learners</i>. AAAI 2024. arXiv:2308.10144.</li>
+  <li>B. J. Gutiérrez, Y. Shu, Y. Gu, B. C. Ross, Y. Su, et al. <i>HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models</i>. NeurIPS 2024. arXiv:2405.14831.</li>
+  <li>P. Chhikara, D. Khant, S. Aryan, T. Singh, D. Yadav. <i>Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</i>. arXiv:2504.19413, 2025.</li>
+  <li>P. Rasmussen, P. Paliychuk, T. Beauvais, J. Ryan, D. Chalef. <i>Zep: A Temporal Knowledge Graph Architecture for Agent Memory</i>. arXiv:2501.13956, 2025.</li>
+  <li>W. Xu, Z. Liang, K. Mei, H. Gao, J. Tan, Y. Zhang. <i>A-MEM: Agentic Memory for LLM Agents</i>. arXiv:2502.12110, 2025.</li>
+  <li>A. Maharana, D.-H. Lee, S. Tulyakov, M. Bansal, F. Barbieri, Y. Fang. <i>Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo)</i>. ACL 2024. arXiv:2402.17753.</li>
+  <li>D. Wu, H. Wang, W. Yu, Y. Zhang, K. Chang, D. Yu. <i>LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</i>. ICLR 2025. arXiv:2410.10813.</li>
+  <li>Z. Zhang, X. Bo, C. Ma, R. Li, X. Chen, Q. Dai, J. Zhu, Z. Dong, J.-R. Wen. <i>A Survey on the Memory Mechanism of Large Language Model based Agents</i>. arXiv:2404.13501, 2024.</li>
+  <li>Anthropic. <i>Equipping agents for the real world with Agent Skills</i>. Engineering blog, October 2025. https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills</li>
+  <li>AGENTS.md: a simple, open format for guiding coding agents. https://agents.md (2025).</li>
+  <li>OpenClaw contributors. <i>openclaw/openclaw</i>. GitHub repository, 2025–2026. https://github.com/openclaw/openclaw</li>
+  <li>Nous Research. <i>Hermes Agent</i>. GitHub repository, 2026. https://github.com/NousResearch/hermes-agent</li>
+  <li>Letta contributors. <i>letta-ai/letta</i> (formerly MemGPT). GitHub repository. https://github.com/letta-ai/letta</li>
+  <li>Anthropic. <i>Effective context engineering for AI agents</i>. Engineering blog, September 2025.</li>
+  <li>00080000. <i>dsh-project-memory</i>: read-time project memory plugin for DSH. GitHub repository, 2026. https://github.com/00080000/dsh-project-memory</li>
+  <li>1129742588. <i>dsh-memory-tiers</i>: six-tier local memory plugin. GitHub repository, 2026. https://github.com/1129742588/dsh-memory-tiers</li>
+  <li>13576751971. <i>dsh-memory-band</i>: local three-band memory plugin (24h protection band, topic recall, scene replay, zero embedding calls). GitHub repository, 2026. https://github.com/13576751971/dsh-memory-band</li>
+  <li>1720198650. <i>dsh-cognition-engine</i>: local long-term memory engine with bi-temporal storage, playbooks and conflict adjudication. GitHub repository, 2026. https://github.com/1720198650/dsh-cognition-engine</li>
+  <li>18477514055. <i>dsh-ledger-memory</i>: ledger memory — engineered project memory for DSH. GitHub repository, 2026. https://github.com/18477514055/dsh-ledger-memory</li>
+</ol>
+
+<h2 class="pb">Appendix A　File Formats and Field Semantics</h2>
+
+<div class="box">
+<h4>A.1　Rule file front-matter (<code>AGENTS.md</code>)</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.4; margin:0;">---
+lineBudget: 145          # hard gate checked by review.sh (①)
+byteBudget: 43000        # second gate: prevents dense-line inflation
+owner: &lt;owner&gt;           # changes require owner confirmation
+lastReviewed: 2026-12-17
+---
+# numbered iron rules + routing table + file map</pre>
+</div>
+
+<div class="box">
+<h4>A.2　Bi-temporal document front-matter (knowledge / experience entries)</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.4; margin:0;">---
+id: KB-26                 # stable identifier; optional
+type: fact                # fact | lesson | ...
+created: 2026-12-17
+updated: 2026-12-17
+valid_from: 2026-12-17    # world-time start (optional)
+valid_to: 2027-12-17      # world-time end; empty = still valid now
+recorded_at: 2026-12-17   # store-time start
+invalidated_at: …         # store-time end; requires superseded_by
+superseded_by: experience/…md  # replacement entry, must exist on disk
+supersedes: experience/…md     # entry this one replaces (optional)
+source: measurement …      # provenance (non-empty if field present)
+---</pre>
+<p class="small" style="margin:4px 0 0;">Checked by <code>entry_schema_check.py</code> (dates, ordering <code>valid_from ≤ valid_to</code>, invalidation requires an existing <code>superseded_by</code>). All fields are optional; legacy entries without front-matter remain valid. A prose marker may coexist: <code>⛔ INVALIDATED: 2026-12-17 → see experience/…md</code>; the checker requires both to agree when both exist.</p>
+</div>
+
+<div class="box">
+<h4>A.3　Shard index row</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.4; margin:0;">| KB-26 | knowledge/memory-benchmark-protocol.md | fact | memory benchmark: main (30) and held-out (10) protocols | benchmark/held-out/expansion/recall | 2026-12-17 |
+  id      path (relative to root)              type    applicability (task types)                 keywords (retrieval terms)  last hit</pre>
+</div>
+
+<div class="box">
+<h4>A.4　Load-log record (one line per event)</h4>
+<pre class="mono" style="white-space:pre-wrap; font-size:8.2pt; line-height:1.4; margin:0;">[ROUTE]     task_id: 20261217-12 | level: routine | sid: 7de14583 | loaded: GEN-00,GEN-13,KB-19 |
+            considered_rejected: … | reason: …
+[ROUTE-END] task_id: 20261217-12 | final: GEN-00,GEN-13,KB-19 | reason: …
+[ROUTE-FIX] task_id: 20261216-01 | loaded: SKL-22,… | reason: back-fill grounded in original text</pre>
+<p class="small" style="margin:4px 0 0;">Validator: IDs must exist in the index; unknown IDs, duplicate task IDs and (strict) empty effective sets fail; legacy non-ID tokens are warnings by decision (not silently rewritten).</p>
+</div>
+
+<h2>Appendix B　Reproducibility and Artifact Index</h2>
+<p>The following commands regenerate every number reported in this paper (paths are relative to the memory root <code>~/.workbuddy</code>). Script names are given in English for readability; the implementation uses localized file names.</p>
+<ul class="small">
+  <li><b>Footprint (Table 1):</b> measurement script → <code>measurement.json</code> (files/bytes per store; measured 2026-12-17).</li>
+  <li><b>Retrieval benchmark (Table 3, Fig. 4):</b> benchmark runner; <code>--expand</code> (main set); <code>--bank held_out_set.json [--expand]</code> (held-out set). Outputs saved as benchmark result files. Selftest: <code>--selftest</code>.</li>
+  <li><b>Index &amp; load-log checks:</b> <code>index_check</code>; <code>validate_route --log route-log.md --known known-defects.md</code>; <code>load_log_regression --selftest</code>.</li>
+  <li><b>Bi-temporal checks:</b> <code>invalidation_check --all</code> / <code>--asof 2027-12-18</code> / <code>--selftest</code>; <code>entry_schema_check</code>.</li>
+  <li><b>Invalidation / hygiene suite:</b> <code>fts_check</code>; <code>sleep_time_proposals</code>; <code>health_check</code> (10 rows, exit code 0/1).</li>
+  <li><b>Audit trail:</b> reports under <code>docs/</code> (round 1 and round 2), scores file, change log, snapshot history in Git.</li>
+</ul>
+<p class="small"><b>What is not reproducible from this report:</b> the private corpus itself (personal and institutional documents), the audit transcripts (model-generated reports), and results on external benchmarks (not run). All numbers above were obtained from the system on 2026-12-17/18; the full store contains 213,800 files at 22,804.31 MB, of which 99.3% are user project artifacts not used by the retrieval benchmark.</p>
+
+<h2>Appendix C　One-screen health check (translated sample)</h2>
+<p class="small">The ten-line health check (exit 0 = green, 1 = hard failure) is the routine telemetry used in monthly reviews and in the audit loop. The sample below was captured on 2026-12-17 16:26 and translated from the original localized output; live counters drift daily.</p>
+<pre class="codeout">== Memory-system health check  2026-12-17 16:26:00 ==
+1 review      conclusion: passed (0 hard failures, 1 warning)
+2 seven stores conclusion: all green
+3 index check  index 225 rows | disk 159 shards
+4 hit decay    hit types (GEN/EXP/KB/REG) buckets: 0-7=49  8-30=12  31-60=68  61-90=0  90+=0  never=10   candidates: 10
+5 skill hints  missing name/description or broken frontmatter: 0
+6 invalidation markers 0 | malformed 0 | cross-check failures 0 | notes 0
+7 load log     index IDs 226 | parsed tasks 339 | failures 0 | check-2 not executed 339
+8 snapshots    main 745b28f | memory repo c2900cb
+9 FTS index    OK: 226 rows | ROUTING_INDEX 226 lines
+10 benchmark   recall@3 88.9% (24/27)  stale-free 100.0% (30/30)  fabrication 0.0% (0/3)
+-- Memory-system health check: PASS --</pre>
+<p class="small">Reading the sample: line 4 lists recency-decay candidates (a sorting prompt, never a deletion); line 6 shows zero invalidation markers at that date; line 7 shows the unverifiable second check reported honestly as “not executed” rather than as pass, a principle enforced after the P0 incident of Table 4.</p>
+
+
+<h2>Appendix D　Claim–evidence map</h2>
+<p class="small">Following the pre-submission checklist (claims must not exceed evidence), each main claim of the paper is mapped to its on-device evidence and the command that reproduces it.</p>
+<table>
+  <caption><b>Table D1.</b> Claims, evidence, and reproduction commands.</caption>
+  <thead><tr><th>Claim</th><th>Evidence (measured)</th><th>Where / command</th></tr></thead>
+  <tbody>
+    <tr><td>Rules are a separate, bounded, auditable layer</td><td>AGENTS.md 144/145 lines, 42,969/43,000 B; all five resident files within their line/byte limits</td><td>review script ①②; resident-limits manifest</td></tr>
+    <tr><td>Shard routing and load accounting are machine-checkable</td><td>226 index rows, 0 unregistered, 0 dead paths; of 345–347 logged tasks at writing, 1–3 strict format failures and 0 unknown IDs</td><td>index_check; load-log validator</td></tr>
+    <tr><td>Bi-temporal state answers “now” and “then”</td><td>2 pilot entries; with <code>--asof 2027-12-18</code> KB-26 is expired and not listed; 0 cross-check failures</td><td>invalidation checker (<code>--all/--asof</code>); schema checker</td></tr>
+    <tr><td>Query expansion yields measured gains</td><td>main recall@3 88.9%→100%; held-out 66.7%→100%; fabrication 0%; stale-free 100%/90% (negative result reported)</td><td>benchmark runner (<code>--expand</code>, <code>--bank</code>)</td></tr>
+    <tr><td>The audit loop catches false greens and turns them into regressions</td><td>two rounds: 14 red-team findings (3 P0) + 14 output-audit deviations; REG-043, REG-044; 9-dim score 83.0→82.0</td><td>two audit reports; scores file; regression cases</td></tr>
+    <tr><td>Scale and governance overhead stay manageable</td><td>8 stores: 213,800 files / 22,804.31 MB; 10-line health check; 16-section review; 63 snapshots</td><td>measurement file; health-check script; git log</td></tr>
+  </tbody>
+</table>
+
+<div class="footer">
+Technical report · 3L8S · prepared 2026-12-17/18 on a single-user macOS workstation · All quantitative claims are traces to local measurement files; limitations are stated in §8. Not peer-reviewed. No personal or institutional content is included.
+</div>
+
+</div>
+</body>
+</html>
